@@ -220,7 +220,7 @@ def consultar_cursos_plataforma() -> dict:
 
     grupos = leer_datos_web("grupos_publicos.csv")
     for grupo in grupos:
-        if grupo.get("activo") == "1":
+        if grupo.get("activo") == "1" and grupo.get("alcance", "").strip().casefold() == "abierto":
             nombre = grupo.get("curso", "").strip()
             if nombre and nombre.casefold() not in cursos:
                 cursos[nombre.casefold()] = {"codigo": "", "nombre": nombre}
@@ -232,7 +232,10 @@ def consultar_cursos_plataforma() -> dict:
 def consultar_resumen_plataforma() -> dict:
     """Devuelve cantidades agregadas de cuentas y grupos publicados en la web."""
     usuarios = leer_datos_web("usuarios.csv")
-    grupos = [g for g in leer_datos_web("grupos_publicos.csv") if g.get("activo") == "1"]
+    grupos = [
+        g for g in leer_datos_web("grupos_publicos.csv")
+        if g.get("activo") == "1" and g.get("alcance", "").strip().casefold() == "abierto"
+    ]
     solicitudes = leer_datos_web("solicitudes.csv")
     participaciones = 0
 
