@@ -1,0 +1,18 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Respaldo local
+RESPALDO_WEB_FINAL/
+
+# Datos locales de usuarios y registros
+codigo_consola/data/estudiantes.csv
+codigo_consola/data/grupos.csv
+codigo_consola/data/web/*.csv
+
+# Respaldos locales
+RESPALDO_WEB_FINAL/

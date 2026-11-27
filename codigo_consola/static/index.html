@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b4b">
+  <meta name="description" content="StudyLink conecta estudiantes de universidades, institutos y colegios para crear grupos de estudio.">
+  <title>StudyLink | Plataforma de apoyo académico</title>
+  <style>
+    :root {
+      --navy: #142b4b;
+      --navy-soft: #1f426d;
+      --blue: #2f67b2;
+      --blue-dark: #245493;
+      --blue-pale: #edf4ff;
+      --green: #1d9b72;
+      --ink: #1c2c43;
+      --muted: #6c7b91;
+      --line: #e1e8f1;
+      --surface: #ffffff;
+      --canvas: #f4f7fb;
+      --shadow: 0 10px 30px rgba(23, 48, 82, .06);
+      --radius: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell {
+      width: min(1600px, 100%);
+      margin: 0 auto;
+      padding: 22px 26px 30px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 45px;
+      height: 45px;
+      flex: 0 0 45px;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, #3478c7, #17385f);
+      box-shadow: 0 7px 16px rgba(38, 91, 155, .2);
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -.8px;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 23px;
+      line-height: 1.15;
+      letter-spacing: -.6px;
+    }
+
+    .brand-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .top-label {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #52647c;
+      background: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .top-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      vertical-align: 1px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      align-items: start;
+      gap: 22px;
+    }
+
+    .main-column { min-width: 0; }
+
+    .page-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 2px 0 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .page-intro h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(24px, 3vw, 31px);
+      line-height: 1.15;
+      letter-spacing: -.8px;
+    }
+
+    .description {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .refresh-button {
+      padding: 10px 14px;
+      border: 1px solid #d7e2ef;
+      border-radius: 10px;
+      color: var(--navy-soft);
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .18s ease;
+    }
+
+    .refresh-button:hover { background: var(--blue-pale); border-color: #bdd1eb; }
+    .refresh-button:disabled { opacity: .55; cursor: wait; }
+
+    .load-error {
+      display: none;
+      margin: 0 0 15px;
+      padding: 11px 13px;
+      border: 1px solid #f0d5b7;
+      border-radius: 9px;
+      color: #805426;
+      background: #fff8ef;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .load-error.visible { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      position: relative;
+      min-width: 0;
+      padding: 17px 17px 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card::after {
+      position: absolute;
+      top: -22px;
+      right: -20px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--accent-soft, #edf4ff);
+      content: "";
+    }
+
+    .stat-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .stat-icon {
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      border-radius: 9px;
+      color: var(--accent, var(--blue));
+      background: var(--accent-soft, #edf4ff);
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .stat-value {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      color: var(--navy);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-foot {
+      position: relative;
+      z-index: 1;
+      margin-top: 7px;
+      color: #8995a6;
+      font-size: 11px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+      gap: 16px;
+      margin-bottom: 17px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel { margin-top: 17px; }
+
+    .panel-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .panel-heading h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 15px;
+      letter-spacing: -.2px;
+    }
+
+    .panel-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .panel-tag {
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: #55749b;
+      background: #f0f5fb;
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .chart-list { display: grid; gap: 14px; }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: minmax(90px, 130px) minmax(50px, 1fr) 28px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-name {
+      overflow: hidden;
+      color: #52647b;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #edf2f8;
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #397bc1, #67acd0);
+      transition: width .35s ease;
+    }
+
+    .chart-number {
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      min-height: 190px;
+    }
+
+    .donut {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 150px;
+      height: 150px;
+      flex: 0 0 150px;
+      border-radius: 50%;
+      background: #e9eef5;
+    }
+
+    .donut::before {
+      position: absolute;
+      width: 99px;
+      height: 99px;
+      border-radius: 50%;
+      background: #fff;
+      content: "";
+    }
+
+    .donut-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .donut-center strong {
+      display: block;
+      color: var(--navy);
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .donut-center span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .legend { display: grid; gap: 10px; min-width: 0; }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      color: #596a80;
+      font-size: 11px;
+    }
+
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .legend-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-value {
+      color: var(--navy);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      color: #8290a3;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 9px;
+      border-bottom: 1px solid #eef2f7;
+      color: #4c5e75;
+      font-size: 11px;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .course-code, .group-code {
+      display: inline-block;
+      padding: 5px 7px;
+      border-radius: 6px;
+      color: #2b5f9e;
+      background: #edf4ff;
+      font-size: 10px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .member-count {
+      color: var(--navy);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      padding: 22px 12px;
+      color: #8996a8;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .group-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 10px;
+      margin: 0 0 15px;
+    }
+
+    .group-tools input, .group-tools select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1px solid #d7e1ed;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .group-tools input:focus, .group-tools select:focus, .chat-input:focus {
+      outline: 2px solid #c9dcf7;
+      border-color: #6e9bd1;
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .group-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #e5ebf3;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .group-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-card h4 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .group-course {
+      margin-top: 5px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .group-objective {
+      margin: 10px 0;
+      color: #697990;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .group-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid #eef2f7;
+      color: #8390a2;
+      font-size: 10px;
+    }
+
+    .results-count {
+      margin: -4px 0 12px;
+      color: #8794a6;
+      font-size: 11px;
+    }
+
+    /* Panel del asistente, a la derecha en pantallas grandes. */
+    .assistant {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 36px);
+      min-height: 650px;
+      max-height: 920px;
+      overflow: hidden;
+      border: 1px solid #dce5f0;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 12px 34px rgba(23, 48, 82, .09);
+    }
+
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 17px;
+      border-bottom: 1px solid #edf1f6;
+      background: linear-gradient(135deg, #fff, #f7faff);
+    }
+
+    .ai-avatar {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 13px;
+      color: #fff;
+      background: linear-gradient(145deg, #3478c7, #17385f);
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .assistant-title h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .assistant-title p {
+      margin: 4px 0 0;
+      color: #8794a6;
+      font-size: 10px;
+    }
+
+    .online {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    #chat {
+      flex: 1;
+      min-height: 180px;
+      overflow-y: auto;
+      padding: 15px;
+      background: #fcfdff;
+    }
+
+    .welcome-message {
+      padding: 13px;
+      border: 1px solid #dce8f7;
+      border-radius: 12px;
+      color: #536783;
+      background: #f1f6fd;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: 94%;
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message.user {
+      margin-left: auto;
+      color: #164b91;
+      background: #e7efff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.agent {
+      margin-right: auto;
+      color: #263a56;
+      background: #f0f3f8;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-tools {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 7px;
+    }
+
+    .speak-button {
+      padding: 4px 8px;
+      border: 1px solid #d5dfec;
+      border-radius: 7px;
+      color: #4b6484;
+      background: #fff;
+      font-size: 10px;
+    }
+
+    .speak-button:hover { background: var(--blue-pale); }
+
+    .chat-chart {
+      margin-top: 10px;
+      padding: 11px;
+      border: 1px solid #dfe7f1;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .chat-chart h4 {
+      margin: 0 0 10px;
+      color: var(--navy);
+      font-size: 11px;
+    }
+
+    .chat-chart-row {
+      display: grid;
+      grid-template-columns: minmax(70px, 1fr) minmax(50px, 1.3fr) 24px;
+      align-items: center;
+      gap: 7px;
+      margin: 8px 0;
+    }
+
+    .chat-chart-label {
+      overflow: hidden;
+      color: #66778e;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat-chart-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #edf2f8;
+    }
+
+    .chat-chart-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: #4c8ac7;
+    }
+
+    .chat-chart-value {
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .suggestions {
+      padding: 12px 13px 10px;
+      border-top: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .suggestions-label {
+      margin: 0 0 8px;
+      color: #8995a6;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .suggestion {
+      padding: 7px 9px;
+      border: 1px solid #dce6f3;
+      border-radius: 8px;
+      color: #496484;
+      background: #f8fbff;
+      font-size: 10px;
+      transition: .15s ease;
+    }
+
+    .suggestion:hover { background: #edf4ff; border-color: #c4d8f1; }
+
+    .chat-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border-top: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1px solid #d7e1ed;
+      border-radius: 9px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .icon-button, .send-button {
+      min-height: 39px;
+      border: 1px solid #d7e1ed;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .icon-button {
+      width: 40px;
+      color: #4e6787;
+      background: #f7faff;
+    }
+
+    .send-button {
+      padding: 0 13px;
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .send-button:hover { background: var(--blue-dark); }
+    .icon-button:disabled, .send-button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .chat-status {
+      min-height: 19px;
+      padding: 0 14px 4px;
+      color: #8794a6;
+      background: #fff;
+      font-size: 10px;
+    }
+
+    .privacy-note {
+      padding: 10px 14px 13px;
+      border-top: 1px solid #f0f3f7;
+      color: #8491a3;
+      background: #fff;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin: 20px 0 0;
+      color: #94a0b0;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 1180px) {
+      .app-shell { padding: 18px; }
+      .layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 15px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 850px) {
+      .app-shell { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .assistant {
+        position: relative;
+        top: auto;
+        height: 650px;
+        min-height: 600px;
+        max-height: none;
+      }
+      .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell { padding: 11px; }
+      .topbar { align-items: flex-start; margin-bottom: 18px; }
+      .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
+      .brand-copy h1 { font-size: 20px; }
+      .topbar-right { flex-direction: column; align-items: flex-end; gap: 6px; }
+      .top-label { padding: 7px 9px; font-size: 10px; }
+      .page-intro { flex-direction: column; align-items: stretch; }
+      .refresh-button { width: 100%; }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-label { font-size: 10px; }
+      .stat-value { font-size: 26px; }
+      .panel { padding: 14px; }
+      .donut-layout { flex-direction: column; gap: 15px; }
+      .legend { width: 100%; }
+      .chart-row { grid-template-columns: 85px minmax(35px, 1fr) 23px; gap: 7px; }
+      .group-tools { grid-template-columns: 1fr; }
+      .group-grid { grid-template-columns: 1fr; }
+      .assistant { height: 650px; }
+      .chat-form { gap: 5px; padding: 9px; }
+      .icon-button { width: 36px; min-width: 36px; }
+      .send-button { padding: 0 10px; }
+      th, td { padding: 9px 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  
+    .nav-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+    .header-button, .action-button { border:1px solid #d7e2ef; border-radius:10px; padding:10px 13px; background:#fff; color:#345273; font-size:12px; font-weight:750; cursor:pointer; transition:.18s ease; }
+    .header-button:hover, .action-button:hover { background:#edf4ff; border-color:#bdd1eb; }
+    .action-button.primary { color:#fff; background:var(--blue); border-color:var(--blue); }
+    .action-button.primary:hover { background:var(--blue-dark); }
+    .header-button:disabled, .action-button:disabled { opacity:.55; cursor:wait; }
+    .user-label { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:8px 10px; border:1px solid var(--line); border-radius:999px; color:#52647c; background:#fff; font-size:11px; }
+    .intro-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .panel-heading-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .group-tools { display:grid; grid-template-columns:1.3fr 1fr 1fr 150px; gap:9px; margin-bottom:12px; }
+    .group-tools input, .group-tools select { width:100%; min-width:0; padding:10px 11px; border:1px solid #d7e1ed; border-radius:9px; color:var(--ink); background:#fff; font-size:12px; }
+    .group-tools input:focus, .group-tools select:focus, .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline:2px solid #c9dcf7; border-color:#6e9bd1; }
+    .group-card .group-meta { display:grid; gap:5px; margin:10px 0; color:#78879a; font-size:10px; line-height:1.5; }
+    .group-card .group-card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid #eef2f7; }
+    .group-card .action-button { width:100%; margin-top:9px; }
+    .vacancy-pill { padding:5px 8px; border-radius:99px; color:#137a58; background:#e8f8f1; font-size:10px; font-weight:800; white-space:nowrap; }
+    .my-space { display:none; }
+    .my-space.visible { display:block; }
+    .activity-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+    .activity-card { min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .activity-card h4 { margin:0 0 10px; color:var(--navy); font-size:12px; }
+    .activity-item { padding:10px 0; border-top:1px solid #eef2f7; font-size:11px; line-height:1.5; }
+    .activity-item:first-child { border-top:0; }
+    .activity-item strong { display:block; margin-bottom:4px; color:#273c59; }
+    .activity-item small { color:#7b899c; }
+    .activity-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+    .activity-actions button { padding:6px 9px; font-size:10px; }
+    .status { display:inline-block; margin-left:4px; padding:3px 7px; border-radius:99px; color:#687891; background:#f0f3f8; font-size:9px; font-weight:800; }
+    .status.pendiente { color:#966311; background:#fff5df; }
+    .status.aceptada { color:#117a57; background:#e5f7ef; }
+    .status.rechazada { color:#a44b4b; background:#fff0f0; }
+    .steps-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+    .step-card { padding:14px; border:1px solid #e5ebf3; border-radius:12px; background:#fff; }
+    .step-number { color:var(--blue); font-size:11px; font-weight:850; letter-spacing:1px; }
+    .step-card h4 { margin:8px 0 5px; color:var(--navy); font-size:12px; }
+    .step-card p { margin:0; color:#738198; font-size:11px; line-height:1.55; }
+    .modal-backdrop { position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(8,20,38,.58); backdrop-filter:blur(5px); }
+    .modal-backdrop.open { display:flex; }
+    .modal { position:relative; width:min(490px,100%); max-height:90vh; overflow-y:auto; padding:25px; border:1px solid #e1e8f1; border-radius:18px; background:#fff; box-shadow:0 25px 90px rgba(0,0,0,.25); }
+    .modal-close { position:absolute; top:12px; right:13px; width:32px; height:32px; border:0; border-radius:9px; color:#64748b; background:#f0f3f8; font-size:19px; cursor:pointer; }
+    .modal h2 { margin:2px 38px 7px 0; color:var(--navy); font-size:22px; }
+    .modal-copy { margin:0 0 16px; color:var(--muted); font-size:12px; line-height:1.6; }
+    .tabs { display:flex; gap:5px; margin-bottom:16px; padding:4px; border-radius:10px; background:#f1f4f9; }
+    .tab { flex:1; padding:9px; border:0; border-radius:8px; color:#697a91; background:transparent; font-size:12px; font-weight:800; cursor:pointer; }
+    .tab.active { color:var(--blue); background:#fff; box-shadow:0 2px 8px rgba(25,50,85,.08); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .form-field { min-width:0; margin-bottom:11px; }
+    .form-field label { display:block; margin-bottom:5px; color:#52637c; font-size:10px; font-weight:800; }
+    .form-field input, .form-field select, .form-field textarea { width:100%; padding:10px 11px; border:1px solid #dfe6f0; border-radius:9px; outline:none; color:var(--ink); background:#fbfcfe; font-size:12px; }
+    .form-field textarea { min-height:78px; resize:vertical; }
+    .modal-submit { width:100%; margin-top:4px; }
+    .form-help { margin:8px 0 0; color:#8794a7; font-size:10px; line-height:1.5; }
+    .form-message { display:none; margin:0 0 11px; padding:10px 11px; border-radius:9px; font-size:11px; line-height:1.5; }
+    .form-message.show { display:block; }
+    .form-message.error { color:#a33e3e; background:#fff0f0; }
+    .form-message.success { color:#117a57; background:#eaf8f1; }
+    .toast { position:fixed; z-index:100; left:50%; bottom:20px; max-width:calc(100% - 28px); padding:11px 15px; border-radius:10px; color:#fff; background:#142b49; box-shadow:0 12px 35px rgba(0,0,0,.2); font-size:12px; text-align:center; opacity:0; transform:translate(-50%,18px); pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .hidden { display:none !important; }
+    .empty-action { margin-top:10px; }
+    .small-muted { color:#8794a6; font-size:10px; line-height:1.5; }
+    .panel + .panel { margin-top:16px; }
+    @media (max-width:1180px) { .group-tools { grid-template-columns:1fr 1fr; } }
+    @media (max-width:850px) { .activity-grid { grid-template-columns:1fr 1fr; } .steps-grid { grid-template-columns:1fr; } }
+    @media (max-width:560px) {
+      .app-shell { padding:10px; }
+      .topbar { align-items:flex-start; gap:10px; }
+      .topbar-right { align-items:flex-end; flex-direction:column; gap:7px; }
+      .nav-actions { justify-content:flex-end; }
+      .header-button, .action-button { padding:8px 9px; font-size:10px; }
+      .user-label { max-width:115px; font-size:9px; }
+      .page-intro { align-items:stretch; flex-direction:column; }
+      .intro-actions { display:grid; grid-template-columns:1fr 1fr; }
+      .intro-actions button { width:100%; }
+      .group-tools { grid-template-columns:1fr; }
+      .activity-grid { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+      .modal { padding:21px 17px; }
+      .assistant { height:620px; min-height:560px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SL</div>
+        <div class="brand-copy"><h1>StudyLink</h1><p>Plataforma de apoyo académico</p></div>
+      </div>
+      <div class="topbar-right">
+        <div class="top-label"><span class="top-dot"></span>Comunidad académica</div>
+        <div class="nav-actions">
+          <span class="user-label hidden" id="usuario-etiqueta"></span>
+          <button class="header-button hidden" id="btn-mi-espacio" type="button">Mi espacio</button>
+          <button class="header-button" id="btn-login" type="button">Ingresar</button>
+          <button class="action-button primary" id="btn-register" type="button">Crear cuenta</button>
+          <button class="header-button hidden" id="btn-logout" type="button">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="main-column">
+        <section class="page-intro" id="inicio">
+          <div>
+            <p class="eyebrow">Aprendizaje colaborativo</p>
+            <h2>¡Bienvenido a StudyLink!</h2>
+            <p class="description">Encuentra compañeros, crea grupos y organiza sesiones de estudio. Una comunidad para estudiantes de universidades, institutos y colegios.</p>
+          </div>
+          <div class="intro-actions">
+            <button class="refresh-button" id="boton-actualizar" type="button">↻ Actualizar información</button>
+            <button class="action-button primary" id="btn-crear-grupo" type="button">+ Crear grupo</button>
+          </div>
+        </section>
+
+        <div class="load-error" id="error-dashboard" role="status"></div>
+
+        <section class="stats-grid" aria-label="Indicadores generales de StudyLink">
+          <article class="stat-card" style="--accent:#3476bd;--accent-soft:#edf4ff"><div class="stat-top"><span class="stat-label">Cursos disponibles</span><span class="stat-icon">C</span></div><div class="stat-value" id="total-cursos">—</div><div class="stat-foot">Catálogo de referencia</div></article>
+          <article class="stat-card" style="--accent:#239b82;--accent-soft:#e9f7f3"><div class="stat-top"><span class="stat-label">Estudiantes registrados</span><span class="stat-icon">E</span></div><div class="stat-value" id="total-estudiantes">—</div><div class="stat-foot">Cuentas de la plataforma</div></article>
+          <article class="stat-card" style="--accent:#8b70c5;--accent-soft:#f2effb"><div class="stat-top"><span class="stat-label">Grupos publicados</span><span class="stat-icon">G</span></div><div class="stat-value" id="total-grupos">—</div><div class="stat-foot">Grupos activos en StudyLink</div></article>
+          <article class="stat-card" style="--accent:#d18a42;--accent-soft:#fff5e9"><div class="stat-top"><span class="stat-label">Participaciones</span><span class="stat-icon">P</span></div><div class="stat-value" id="total-participaciones">—</div><div class="stat-foot">Creadores e integrantes aceptados</div></article>
+        </section>
+
+        <section class="content-grid" aria-label="Estadísticas de la plataforma">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Grupos por curso</h3><p>Grupos publicados por asignatura</p></div><span class="panel-tag">Por curso</span></div>
+            <div class="chart-list" id="grafico-grupos"><div class="empty-state">Cargando información…</div></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Participaciones por curso</h3><p>Creadores e integrantes aceptados</p></div><span class="panel-tag">Distribución</span></div>
+            <div class="donut-layout">
+              <div class="donut" id="grafico-donut" role="img" aria-label="Distribución de participaciones por curso"><div class="donut-center"><strong id="donut-total">—</strong><span>participaciones</span></div></div>
+              <div class="legend" id="leyenda-donut"><div class="empty-state">Cargando…</div></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel" id="cursos">
+          <div class="panel-heading"><div><h3>Catálogo de cursos</h3><p>Asignaturas de referencia y cursos utilizados en grupos publicados</p></div><span class="panel-tag" id="cantidad-cursos">— cursos</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Código</th><th>Curso o asignatura</th><th>Grupos</th><th>Participaciones</th></tr></thead><tbody id="tabla-cursos"><tr><td colspan="4" class="empty-state">Cargando cursos…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="panel" id="grupos">
+          <div class="panel-heading">
+            <div><h3>Explorar grupos de estudio</h3><p>Busca grupos por asignatura, institución o modalidad. Los grupos nuevos aparecen aquí al publicarse.</p></div>
+            <div class="panel-heading-actions"><span class="panel-tag" id="cantidad-grupos">0 grupos</span><button class="action-button primary" id="btn-crear-grupo-lista" type="button">+ Publicar grupo</button></div>
+          </div>
+          <div class="group-tools">
+            <input type="search" id="buscar-grupo" placeholder="Buscar grupo o tema…" aria-label="Buscar grupos">
+            <select id="filtro-curso" aria-label="Filtrar por curso"><option value="">Todos los cursos</option></select>
+            <input type="search" id="filtro-institucion" placeholder="Institución (opcional)" aria-label="Filtrar por institución">
+            <select id="filtro-modalidad" aria-label="Filtrar por modalidad"><option value="">Todas las modalidades</option><option>Virtual</option><option>Presencial</option><option>Híbrida</option></select>
+          </div>
+          <p class="results-count" id="resultados-grupos">Cargando grupos…</p>
+          <div class="group-grid" id="lista-grupos"><div class="empty-state">Consultando grupos publicados…</div></div>
+        </section>
+
+        <section class="panel my-space" id="mi-espacio">
+          <div class="panel-heading"><div><h3>Mi espacio</h3><p id="welcome-user">Administra tus grupos y solicitudes.</p></div><button class="action-button primary" id="btn-publicar-mi-espacio" type="button">+ Publicar grupo</button></div>
+          <div class="activity-grid">
+            <article class="activity-card"><h4>Mis grupos publicados</h4><div id="mis-grupos"><p class="small-muted">Aún no has publicado grupos.</p></div></article>
+            <article class="activity-card"><h4>Solicitudes recibidas</h4><div id="solicitudes-recibidas"><p class="small-muted">No tienes solicitudes por revisar.</p></div></article>
+            <article class="activity-card"><h4>Mis solicitudes</h4><div id="solicitudes-enviadas"><p class="small-muted">Todavía no has solicitado unirte a un grupo.</p></div></article>
+          </div>
+        </section>
+
+        <section class="panel" id="como-funciona">
+          <div class="panel-heading"><div><h3>¿Cómo funciona StudyLink?</h3><p>Empieza a estudiar en comunidad en tres pasos.</p></div></div>
+          <div class="steps-grid">
+            <article class="step-card"><span class="step-number">01</span><h4>Crea tu cuenta</h4><p>Regístrate con tu institución educativa para participar en la comunidad.</p></article>
+            <article class="step-card"><span class="step-number">02</span><h4>Publica o encuentra un grupo</h4><p>Cualquier estudiante registrado puede crear un grupo o buscar uno disponible.</p></article>
+            <article class="step-card"><span class="step-number">03</span><h4>Conecta y estudia</h4><p>Envía una solicitud para unirte. El creador podrá aceptarla o rechazarla.</p></article>
+          </div>
+        </section>
+
+        <p class="footer-note">StudyLink · Plataforma de apoyo al aprendizaje colaborativo · Grupo 7</p>
+      </main>
+
+      <aside class="assistant" aria-label="Asistente StudyLink AI">
+        <div class="assistant-header"><div class="ai-avatar" aria-hidden="true">AI</div><div class="assistant-title"><h3>StudyLink AI</h3><p><span class="online"></span>Asistente académico disponible</p></div></div>
+        <div id="chat" aria-live="polite"><div class="welcome-message">¡Hola! Soy <strong>StudyLink AI</strong>. Puedo ayudarte a consultar información de la plataforma, cursos y grupos publicados. ¿Qué deseas saber?</div></div>
+        <div class="suggestions"><p class="suggestions-label">Prueba preguntándome</p><div class="suggestion-list">
+          <button class="suggestion" type="button" data-pregunta="¿Cuántos estudiantes se han registrado en StudyLink?">Estudiantes registrados</button>
+          <button class="suggestion" type="button" data-pregunta="¿Cuántos grupos están publicados en StudyLink?">Grupos publicados</button>
+          <button class="suggestion" type="button" data-pregunta="¿Cuántos grupos hay por curso en la plataforma?">Grupos por curso</button>
+          <button class="suggestion" type="button" data-pregunta="¿Qué grupos están disponibles?">Ver grupos</button>
+        </div></div>
+        <form class="chat-form" id="formulario"><input class="chat-input" type="text" id="texto" autocomplete="off" maxlength="500" placeholder="Escribe tu pregunta…" aria-label="Escribe tu pregunta"><button class="icon-button" type="button" id="boton-hablar" title="Hablar" aria-label="Hablar">🎙</button><button class="send-button" type="submit" id="boton-enviar">Enviar</button></form>
+        <div class="chat-status" id="estado" aria-live="polite"></div>
+        <div class="privacy-note">🔒 El asistente consulta información académica general y grupos publicados. No comparte contraseñas ni identidades de integrantes.</div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal"><button class="modal-close" type="button" aria-label="Cerrar" data-cerrar="modal-auth">×</button>
+      <h2 id="auth-title">Únete a StudyLink</h2><p class="modal-copy">Crea tu cuenta para publicar grupos y conectar con estudiantes de distintas instituciones.</p>
+      <div class="tabs"><button class="tab active" id="tab-registro" type="button" data-tab="registro">Crear cuenta</button><button class="tab" id="tab-login" type="button" data-tab="login">Ingresar</button></div>
+      <div id="auth-message" class="form-message"></div>
+      <form id="form-registro">
+        <div class="form-field"><label for="reg-nombre">Nombre completo</label><input id="reg-nombre" name="nombre" required minlength="2" maxlength="80" autocomplete="name" placeholder="Tu nombre"></div>
+        <div class="form-field"><label for="reg-correo">Correo electrónico</label><input id="reg-correo" name="correo" type="email" required maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
+        <div class="form-grid"><div class="form-field"><label for="reg-tipo">Tipo de institución</label><select id="reg-tipo" name="tipo_institucion" required><option value="">Selecciona</option><option>Universidad</option><option>Instituto</option><option>Colegio</option></select></div><div class="form-field"><label for="reg-institucion">Institución</label><input id="reg-institucion" name="institucion" required minlength="2" maxlength="120" placeholder="Ej. UPC"></div></div>
+        <div class="form-field"><label for="reg-password">Contraseña</label><input id="reg-password" name="contrasena" type="password" required minlength="8" maxlength="100" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+        <button class="action-button primary modal-submit" type="submit">Crear mi cuenta</button><p class="form-help">La contraseña se guarda protegida mediante hash. No compartas tus datos de acceso.</p>
+      </form>
+      <form id="form-login" class="hidden"><div class="form-field"><label for="login-correo">Correo electrónico</label><input id="login-correo" name="correo" type="email" required autocomplete="email" placeholder="tucorreo@ejemplo.com"></div><div class="form-field"><label for="login-password">Contraseña</label><input id="login-password" name="contrasena" type="password" required minlength="8" maxlength="100" autocomplete="current-password" placeholder="Tu contraseña"></div><button class="action-button primary modal-submit" type="submit">Ingresar</button></form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-grupo" role="dialog" aria-modal="true" aria-labelledby="grupo-title">
+    <div class="modal"><button class="modal-close" type="button" aria-label="Cerrar" data-cerrar="modal-grupo">×</button>
+      <h2 id="grupo-title">Publica tu grupo</h2><p class="modal-copy">Completa los datos para que otros estudiantes puedan encontrar tu grupo.</p><div id="grupo-message" class="form-message"></div>
+      <form id="form-grupo">
+        <div class="form-field"><label for="grupo-nombre">Nombre del grupo</label><input id="grupo-nombre" required minlength="3" maxlength="80" placeholder="Ej. Repaso para el examen parcial"></div>
+        <div class="form-grid"><div class="form-field"><label for="grupo-curso">Curso o asignatura</label><input id="grupo-curso" required minlength="2" maxlength="80" placeholder="Ej. Matemática, Anatomía…"></div><div class="form-field"><label for="grupo-modalidad">Modalidad</label><select id="grupo-modalidad"><option>Virtual</option><option>Presencial</option><option>Híbrida</option></select></div></div>
+        <div class="form-grid"><div class="form-field"><label for="grupo-alcance">¿A quién va dirigido?</label><select id="grupo-alcance"><option value="abierto">Estudiantes de cualquier institución</option><option value="institucion">Solo mi institución</option></select></div><div class="form-field"><label for="grupo-cupos">Máximo de integrantes</label><select id="grupo-cupos"><option value="3">3 integrantes</option><option value="4" selected>4 integrantes</option><option value="5">5 integrantes</option><option value="6">6 integrantes</option><option value="8">8 integrantes</option><option value="10">10 integrantes</option><option value="15">15 integrantes</option><option value="20">20 integrantes</option></select></div></div>
+        <div class="form-field"><label for="grupo-horario">Horario propuesto</label><input id="grupo-horario" required minlength="3" maxlength="100" placeholder="Ej. Sábados de 10:00 a. m. a 12:00 p. m."></div>
+        <div class="form-field"><label for="grupo-descripcion">Objetivo y descripción</label><textarea id="grupo-descripcion" required minlength="10" maxlength="500" placeholder="¿Qué temas estudiarán? ¿Qué esperan lograr?"></textarea></div>
+        <button class="action-button primary modal-submit" type="submit">Publicar grupo</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const cajaChat = $("chat");
+    const cajaTexto = $("texto");
+    const formularioChat = $("formulario");
+    const botonHablar = $("boton-hablar");
+    const botonEnviar = $("boton-enviar");
+    const mensajeEstado = $("estado");
+    const botonActualizar = $("boton-actualizar");
+    let usuario = null;
+    let gruposGuardados = [];
+    let temporizadorToast = null;
+    const colores = ["#397bc1", "#27a184", "#8b70c5", "#e0a04f", "#5a9ec5", "#d46e85"];
+
+    function numero(valor) { return Number(valor || 0).toLocaleString("es-PE"); }
+    function escapar(texto) { return String(texto ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+    async function api(url, opciones = {}) {
+      const respuesta = await fetch(url, {
+        cache: "no-store",
+        credentials: "same-origin",
+        ...opciones,
+        headers: { "Content-Type": "application/json", ...(opciones.headers || {}) }
+      });
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        let mensaje = datos.detail || "No se pudo completar la operación.";
+        if (Array.isArray(mensaje)) mensaje = mensaje.map(item => item.msg || "Dato inválido").join(". ");
+        throw new Error(mensaje);
+      }
+      return datos;
+    }
+
+    function toast(texto) {
+      const elemento = $("toast");
+      elemento.textContent = texto;
+      elemento.classList.add("show");
+      clearTimeout(temporizadorToast);
+      temporizadorToast = setTimeout(() => elemento.classList.remove("show"), 2600);
+    }
+
+    function mostrarMensaje(id, texto, tipo = "error") {
+      const elemento = $(id);
+      elemento.textContent = texto;
+      elemento.className = "form-message show " + tipo;
+    }
+
+    function abrirAuth(modo = "registro") {
+      cambiarTab(modo);
+      $("modal-auth").classList.add("open");
+    }
+    function cambiarTab(modo) {
+      const registro = modo === "registro";
+      $("form-registro").classList.toggle("hidden", !registro);
+      $("form-login").classList.toggle("hidden", registro);
+      $("tab-registro").classList.toggle("active", registro);
+      $("tab-login").classList.toggle("active", !registro);
+      $("auth-title").textContent = registro ? "Únete a StudyLink" : "Bienvenido de nuevo";
+      $("auth-message").className = "form-message";
+    }
+    function cerrarModal(id) { $(id).classList.remove("open"); }
+
+    function actualizarNavegacion() {
+      const autenticado = Boolean(usuario);
+      $("btn-login").classList.toggle("hidden", autenticado);
+      $("btn-register").classList.toggle("hidden", autenticado);
+      $("btn-mi-espacio").classList.toggle("hidden", !autenticado);
+      $("btn-logout").classList.toggle("hidden", !autenticado);
+      $("usuario-etiqueta").classList.toggle("hidden", !autenticado);
+      $("mi-espacio").classList.toggle("visible", autenticado);
+      if (autenticado) {
+        $("usuario-etiqueta").textContent = usuario.nombre;
+        $("welcome-user").textContent = "Hola, " + usuario.nombre + ". Aquí puedes administrar tus grupos y solicitudes.";
+      }
+    }
+
+    async function revisarSesion() {
+      try {
+        const datos = await api("/api/me");
+        usuario = datos.usuario || null;
+      } catch (_) { usuario = null; }
+      actualizarNavegacion();
+      if (usuario) await cargarMiEspacio();
+    }
+
+    function mostrarErrorDashboard(texto) {
+      $("error-dashboard").textContent = texto;
+      $("error-dashboard").classList.add("visible");
+    }
+    function ocultarErrorDashboard() { $("error-dashboard").classList.remove("visible"); }
+
+    function dibujarBarras(elemento, filas) {
+      elemento.replaceChildren();
+      const conDatos = (filas || []).filter(fila => Number(fila.cantidad_grupos || 0) > 0);
+      if (!conDatos.length) {
+        const vacio = document.createElement("div");
+        vacio.className = "empty-state";
+        vacio.textContent = "Todavía no hay grupos publicados. Cuando los estudiantes creen grupos, este gráfico se actualizará automáticamente.";
+        elemento.appendChild(vacio);
+        return;
+      }
+      const maximo = Math.max(1, ...conDatos.map(fila => Number(fila.cantidad_grupos || 0)));
+      conDatos.forEach(fila => {
+        const row = document.createElement("div"); row.className = "chart-row";
+        const nombre = document.createElement("div"); nombre.className = "chart-name"; nombre.textContent = fila.curso;
+        const track = document.createElement("div"); track.className = "bar-track";
+        const fill = document.createElement("div"); fill.className = "bar-fill"; fill.style.width = (Number(fila.cantidad_grupos) / maximo * 100) + "%"; track.appendChild(fill);
+        const valor = document.createElement("div"); valor.className = "chart-number"; valor.textContent = numero(fila.cantidad_grupos);
+        row.append(nombre, track, valor); elemento.appendChild(row);
+      });
+    }
+
+    function dibujarDonut(filas) {
+      const donut = $("grafico-donut");
+      const leyenda = $("leyenda-donut");
+      const total = (filas || []).reduce((suma, fila) => suma + Number(fila.cantidad_participaciones || 0), 0);
+      $("donut-total").textContent = numero(total);
+      leyenda.replaceChildren();
+      if (!filas || !filas.length || total === 0) {
+        donut.style.background = "#e9eef5";
+        const vacio = document.createElement("div"); vacio.className = "empty-state"; vacio.textContent = "Aún no hay participaciones para representar."; leyenda.appendChild(vacio); return;
+      }
+      let acumulado = 0; const segmentos = [];
+      filas.forEach((fila, indice) => {
+        const valor = Number(fila.cantidad_participaciones || 0);
+        const porcentaje = valor / total * 100; const inicio = acumulado; acumulado += porcentaje;
+        segmentos.push(`${colores[indice % colores.length]} ${inicio}% ${acumulado}%`);
+        const item = document.createElement("div"); item.className = "legend-item";
+        const punto = document.createElement("span"); punto.className = "legend-dot"; punto.style.background = colores[indice % colores.length];
+        const nombre = document.createElement("span"); nombre.className = "legend-name"; nombre.textContent = fila.curso;
+        const cantidad = document.createElement("span"); cantidad.className = "legend-value"; cantidad.textContent = numero(valor);
+        item.append(punto, nombre, cantidad); leyenda.appendChild(item);
+      });
+      donut.style.background = `conic-gradient(${segmentos.join(", ")})`;
+    }
+
+    function cargarTablaCursos(cursos, gruposPorCurso, participacionesPorCurso) {
+      const mapaGrupos = new Map((gruposPorCurso || []).map(f => [String(f.curso).toLowerCase(), Number(f.cantidad_grupos || 0)]));
+      const mapaParticipaciones = new Map((participacionesPorCurso || []).map(f => [String(f.curso).toLowerCase(), Number(f.cantidad_participaciones || 0)]));
+      const tabla = $("tabla-cursos"); tabla.replaceChildren();
+      if (!cursos || !cursos.length) {
+        const fila = document.createElement("tr"); const celda = document.createElement("td"); celda.colSpan = 4; celda.className = "empty-state"; celda.textContent = "Todavía no hay cursos en el catálogo."; fila.appendChild(celda); tabla.appendChild(fila);
+      } else {
+        cursos.forEach(curso => {
+          const fila = document.createElement("tr");
+          const codigo = document.createElement("td"); codigo.textContent = curso.codigo || "—";
+          const nombre = document.createElement("td"); nombre.textContent = curso.nombre;
+          const grupos = document.createElement("td"); grupos.textContent = numero(mapaGrupos.get(String(curso.nombre).toLowerCase()) || 0);
+          const participaciones = document.createElement("td"); participaciones.textContent = numero(mapaParticipaciones.get(String(curso.nombre).toLowerCase()) || 0);
+          fila.append(codigo, nombre, grupos, participaciones); tabla.appendChild(fila);
+        });
+      }
+      $("cantidad-cursos").textContent = `${(cursos || []).length} cursos`;
+      cargarOpcionesCursos(cursos || []);
+    }
+
+    function cargarOpcionesCursos(cursos) {
+      const filtro = $("filtro-curso"); const actual = filtro.value; filtro.replaceChildren();
+      const todos = document.createElement("option"); todos.value = ""; todos.textContent = "Todos los cursos"; filtro.appendChild(todos);
+      cursos.forEach(curso => { const opcion = document.createElement("option"); opcion.value = curso.nombre; opcion.textContent = curso.nombre; filtro.appendChild(opcion); });
+      filtro.value = actual;
+    }
+
+    async function cargarDashboard() {
+      botonActualizar.disabled = true; botonActualizar.textContent = "Actualizando…"; ocultarErrorDashboard();
+      try {
+        const datos = await api("/api/dashboard");
+        const resumen = datos.resumen || {};
+        $("total-cursos").textContent = numero(resumen.total_cursos);
+        $("total-estudiantes").textContent = numero(resumen.total_estudiantes);
+        $("total-grupos").textContent = numero(resumen.total_grupos);
+        $("total-participaciones").textContent = numero(resumen.total_participaciones);
+        const cursos = (datos.cursos && datos.cursos.cursos) || [];
+        cargarTablaCursos(cursos, datos.grupos_por_curso || [], datos.participaciones_por_curso || []);
+        dibujarBarras($("grafico-grupos"), datos.grupos_por_curso || []);
+        dibujarDonut(datos.participaciones_por_curso || []);
+        await cargarGrupos();
+        botonActualizar.title = "Última actualización: " + new Date().toLocaleTimeString("es-PE", {hour:"2-digit",minute:"2-digit"});
+      } catch (error) {
+        mostrarErrorDashboard(error.message || "No se pudo cargar el panel académico.");
+      } finally {
+        botonActualizar.disabled = false; botonActualizar.textContent = "↻ Actualizar información";
+      }
+    }
+
+    async function cargarGrupos() {
+      const params = new URLSearchParams();
+      if ($("filtro-curso").value.trim()) params.set("curso", $("filtro-curso").value.trim());
+      if ($("filtro-institucion").value.trim()) params.set("institucion", $("filtro-institucion").value.trim());
+      if ($("filtro-modalidad").value) params.set("modalidad", $("filtro-modalidad").value);
+      try {
+        const datos = await api("/api/grupos?" + params.toString());
+        gruposGuardados = datos.grupos || [];
+        mostrarGrupos();
+        $("cantidad-grupos").textContent = `${datos.cantidad || 0} disponibles`;
+      } catch (error) {
+        $("lista-grupos").innerHTML = `<div class="empty-state">No se pudieron cargar los grupos: ${escapar(error.message)}</div>`;
+      }
+    }
+
+    function mostrarGrupos() {
+      const texto = $("buscar-grupo").value.trim().toLowerCase();
+      const filtrados = gruposGuardados.filter(grupo => {
+        const contenido = [grupo.nombre, grupo.curso, grupo.descripcion, grupo.institucion, grupo.modalidad].join(" ").toLowerCase();
+        return !texto || contenido.includes(texto);
+      });
+      const lista = $("lista-grupos"); lista.replaceChildren();
+      $("resultados-grupos").textContent = `${filtrados.length} grupos disponibles`;
+      if (!filtrados.length) {
+        const vacio = document.createElement("div"); vacio.className = "empty-state";
+        vacio.innerHTML = '<div style="font-size:25px;margin-bottom:7px">⌕</div><strong>Aún no hay grupos disponibles</strong><p>Cuando un estudiante publique un grupo, aparecerá aquí. Puedes crear el primero.</p><button class="action-button primary empty-action" type="button" id="btn-crear-vacio">Crear el primer grupo</button>';
+        lista.appendChild(vacio);
+        $("btn-crear-vacio").addEventListener("click", accionCrearGrupo);
+        return;
+      }
+      filtrados.forEach(grupo => {
+        const tarjeta = document.createElement("article"); tarjeta.className = "group-card";
+        tarjeta.innerHTML = `
+          <div class="group-card-top"><span class="course-code">${escapar(grupo.curso)}</span><span class="vacancy-pill">${numero(grupo.vacantes)} vacantes</span></div>
+          <h4>${escapar(grupo.nombre)}</h4>
+          <p class="group-objective">${escapar(grupo.descripcion)}</p>
+          <div class="group-meta"><span>Institución: ${escapar(grupo.institucion)}</span><span>Horario: ${escapar(grupo.horario)}</span><span>Modalidad: ${escapar(grupo.modalidad)} · ${numero(grupo.integrantes_actuales)}/${numero(grupo.max_integrantes)} integrantes</span></div>
+          <button class="action-button primary" type="button" data-solicitar="${escapar(grupo.id)}">Solicitar unirme</button>`;
+        lista.appendChild(tarjeta);
+      });
+      lista.querySelectorAll("[data-solicitar]").forEach(boton => boton.addEventListener("click", () => solicitarUnirme(boton.dataset.solicitar)));
+    }
+
+    function accionCrearGrupo() {
+      if (!usuario) { abrirAuth("registro"); toast("Crea una cuenta o inicia sesión para publicar un grupo."); return; }
+      $("grupo-message").className = "form-message"; $("modal-grupo").classList.add("open");
+    }
+
+    async function solicitarUnirme(id) {
+      if (!usuario) { abrirAuth("registro"); toast("Inicia sesión para solicitar unirte a un grupo."); return; }
+      try {
+        const resultado = await api("/api/grupos/" + encodeURIComponent(id) + "/solicitudes", {method:"POST", body:JSON.stringify({mensaje:"Hola, me gustaría unirme a este grupo."})});
+        toast(resultado.mensaje || "Solicitud enviada.");
+        await cargarMiEspacio(); await cargarDashboard();
+      } catch (error) { toast(error.message); }
+    }
+
+    async function cargarMiEspacio() {
+      if (!usuario) return;
+      try {
+        const datos = await api("/api/mi-espacio");
+        $("mis-grupos").innerHTML = datos.grupos.length ? datos.grupos.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small><div class="activity-actions"><button class="header-button" type="button" data-eliminar-grupo="${escapar(g.id)}">Eliminar grupo</button></div></div>`).join("") : '<p class="small-muted">Aún no has publicado grupos.</p>';
+        $("mis-grupos").querySelectorAll("[data-eliminar-grupo]").forEach(boton => boton.addEventListener("click", () => eliminarGrupo(boton.dataset.eliminarGrupo)));
+        $("solicitudes-enviadas").innerHTML = datos.solicitudes_enviadas.length ? datos.solicitudes_enviadas.map(s => `<div class="activity-item"><strong>${escapar(s.grupo)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.curso)}</small></div>`).join("") : '<p class="small-muted">Todavía no has solicitado unirte a un grupo.</p>';
+        $("solicitudes-recibidas").innerHTML = datos.solicitudes_recibidas.length ? datos.solicitudes_recibidas.map(s => `<div class="activity-item"><strong>${escapar(s.nombre)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.grupo)} · ${escapar(s.institucion)}</small><p class="small-muted">${escapar(s.mensaje)}</p>${s.estado === "pendiente" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-decision="aceptada" data-id="${escapar(s.id)}">Aceptar</button><button class="header-button" type="button" data-decision="rechazada" data-id="${escapar(s.id)}">Rechazar</button></div>` : ""}</div>`).join("") : '<p class="small-muted">No tienes solicitudes por revisar.</p>';
+        $("solicitudes-recibidas").querySelectorAll("[data-decision]").forEach(boton => boton.addEventListener("click", () => decidirSolicitud(boton.dataset.id, boton.dataset.decision)));
+      } catch (error) { toast(error.message); }
+    }
+
+    async function eliminarGrupo(id) {
+      if (!window.confirm("¿Seguro que deseas eliminar este grupo? Dejará de aparecer en las publicaciones y sus solicitudes pendientes se cerrarán.")) return;
+      try {
+        const resultado = await api("/api/grupos/" + encodeURIComponent(id), {method:"DELETE"});
+        toast(resultado.mensaje || "Grupo eliminado.");
+        await cargarMiEspacio();
+        await cargarDashboard();
+      } catch (error) {
+        toast(error.message || "No se pudo eliminar el grupo.");
+      }
+    }
+
+    async function decidirSolicitud(id, decision) {
+      try {
+        const resultado = await api("/api/solicitudes/" + encodeURIComponent(id) + "/decision", {method:"POST", body:JSON.stringify({decision})});
+        toast(resultado.mensaje || "Solicitud actualizada.");
+        await cargarMiEspacio(); await cargarDashboard();
+      } catch (error) { toast(error.message); }
+    }
+
+    $("form-registro").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const datos = Object.fromEntries(new FormData(formulario).entries());
+      try {
+        const resultado = await api("/api/registro", {method:"POST", body:JSON.stringify(datos)});
+        usuario = resultado.usuario; actualizarNavegacion(); cerrarModal("modal-auth"); formulario.reset();
+        toast("Cuenta creada correctamente. ¡Bienvenido a StudyLink!"); await cargarMiEspacio(); await cargarDashboard();
+      } catch (error) { mostrarMensaje("auth-message", error.message); }
+    });
+
+    $("form-login").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const datos = Object.fromEntries(new FormData(formulario).entries());
+      try {
+        const resultado = await api("/api/login", {method:"POST", body:JSON.stringify(datos)});
+        usuario = resultado.usuario; actualizarNavegacion(); cerrarModal("modal-auth"); formulario.reset();
+        toast("Sesión iniciada correctamente."); await cargarMiEspacio();
+      } catch (error) { mostrarMensaje("auth-message", error.message); }
+    });
+
+    async function cerrarSesion() {
+      try { await api("/api/logout", {method:"POST", body:"{}"}); } catch (_) {}
+      usuario = null; actualizarNavegacion(); toast("Has cerrado sesión.");
+    }
+
+    $("form-grupo").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const datos = {
+        nombre: $("grupo-nombre").value.trim(), curso: $("grupo-curso").value.trim(),
+        alcance: $("grupo-alcance").value, modalidad: $("grupo-modalidad").value,
+        horario: $("grupo-horario").value.trim(), max_integrantes: Number($("grupo-cupos").value),
+        descripcion: $("grupo-descripcion").value.trim()
+      };
+      try {
+        const resultado = await api("/api/grupos", {method:"POST", body:JSON.stringify(datos)});
+        formulario.reset(); cerrarModal("modal-grupo"); toast(resultado.mensaje || "Tu grupo ya está publicado.");
+        await cargarDashboard(); await cargarMiEspacio(); $("grupos").scrollIntoView({behavior:"smooth"});
+      } catch (error) { mostrarMensaje("grupo-message", error.message); }
+    });
+
+    function agregarMensaje(texto, clase) {
+      const mensaje = document.createElement("div"); mensaje.className = "message " + clase;
+      const contenido = document.createElement("div"); contenido.textContent = texto; mensaje.appendChild(contenido);
+      if (clase === "agent" && "speechSynthesis" in window) {
+        const herramientas = document.createElement("div"); herramientas.className = "message-tools";
+        const escuchar = document.createElement("button"); escuchar.type = "button"; escuchar.className = "speak-button"; escuchar.textContent = "Escuchar respuesta";
+        escuchar.addEventListener("click", () => hablar(texto)); herramientas.appendChild(escuchar); mensaje.appendChild(herramientas);
+      }
+      cajaChat.appendChild(mensaje); cajaChat.scrollTop = cajaChat.scrollHeight; return mensaje;
+    }
+
+    function hablar(texto) {
+      if (!("speechSynthesis" in window)) { mensajeEstado.textContent = "La lectura por voz no está disponible en este navegador."; return; }
+      window.speechSynthesis.cancel(); const voz = new SpeechSynthesisUtterance(texto); voz.lang = "es-PE"; window.speechSynthesis.speak(voz);
+    }
+
+    async function enviarPregunta(texto) {
+      texto = (texto || "").trim(); if (!texto || botonEnviar.disabled) return;
+      agregarMensaje(texto, "user"); const espera = agregarMensaje("Consultando StudyLink AI…", "agent");
+      botonEnviar.disabled = true; botonHablar.disabled = true; mensajeEstado.textContent = "Procesando consulta…";
+      try {
+        const datos = await api("/chat", {method:"POST", body:JSON.stringify({texto})});
+        espera.firstChild.textContent = datos.respuesta || "No se recibió una respuesta del asistente.";
+      } catch (error) { espera.firstChild.textContent = error.message || "No se pudo conectar con StudyLink."; }
+      finally { botonEnviar.disabled = false; botonHablar.disabled = false; mensajeEstado.textContent = ""; cajaTexto.focus(); }
+    }
+
+    formularioChat.addEventListener("submit", evento => { evento.preventDefault(); const pregunta = cajaTexto.value; cajaTexto.value = ""; enviarPregunta(pregunta); });
+    document.querySelectorAll(".suggestion").forEach(boton => boton.addEventListener("click", () => enviarPregunta(boton.dataset.pregunta)));
+    $("buscar-grupo").addEventListener("input", mostrarGrupos);
+    $("filtro-curso").addEventListener("change", cargarGrupos);
+    $("filtro-institucion").addEventListener("change", cargarGrupos);
+    $("filtro-modalidad").addEventListener("change", cargarGrupos);
+    botonActualizar.addEventListener("click", cargarDashboard);
+    $("btn-login").addEventListener("click", () => abrirAuth("login"));
+    $("btn-register").addEventListener("click", () => abrirAuth("registro"));
+    $("btn-mi-espacio").addEventListener("click", () => { $("mi-espacio").scrollIntoView({behavior:"smooth"}); cargarMiEspacio(); });
+    $("btn-logout").addEventListener("click", cerrarSesion);
+    $("btn-crear-grupo").addEventListener("click", accionCrearGrupo);
+    $("btn-crear-grupo-lista").addEventListener("click", accionCrearGrupo);
+    $("btn-publicar-mi-espacio").addEventListener("click", accionCrearGrupo);
+    $("tab-registro").addEventListener("click", () => cambiarTab("registro"));
+    $("tab-login").addEventListener("click", () => cambiarTab("login"));
+    document.querySelectorAll("[data-cerrar]").forEach(boton => boton.addEventListener("click", () => cerrarModal(boton.dataset.cerrar)));
+    document.querySelectorAll(".modal-backdrop").forEach(fondo => fondo.addEventListener("click", evento => { if (evento.target === fondo) fondo.classList.remove("open"); }));
+    document.addEventListener("keydown", evento => { if (evento.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(modal => modal.classList.remove("open")); });
+
+    const ReconocimientoDeVoz = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (ReconocimientoDeVoz) {
+      const reconocimiento = new ReconocimientoDeVoz(); reconocimiento.lang = "es-PE"; reconocimiento.interimResults = false;
+      reconocimiento.onresult = evento => { cajaTexto.value = evento.results[0][0].transcript; cajaTexto.focus(); };
+      reconocimiento.onerror = () => { mensajeEstado.textContent = "No se pudo reconocer la voz. Intenta nuevamente."; };
+      botonHablar.addEventListener("click", () => reconocimiento.start());
+    } else { botonHablar.disabled = true; botonHablar.title = "El reconocimiento de voz no está disponible en este navegador."; }
+
+    async function iniciarPlataforma() { await cargarDashboard(); await revisarSesion(); }
+    iniciarPlataforma();
+    setInterval(() => { if (!document.hidden) { cargarDashboard(); if (usuario) cargarMiEspacio(); } }, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarDashboard(); });
+  </script>
+</body>
+</html>

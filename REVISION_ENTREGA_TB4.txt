@@ -1,0 +1,33 @@
+REVISION TECNICA - STUDYLINK TB4
+
+Contenido revisado:
+- codigo_consola: aplicacion de consola, agente, servidor FastAPI, interfaz web, modelos, servicios, repositorios, datos y pruebas.
+- codigo_analisis: notebook de analisis TB3, datasets y resultados graficos.
+
+Comprobaciones ejecutadas sobre codigo_consola:
+- Compilacion Python (py_compile): correcta para servidor.py, agente.py, main.py y seguridad.py.
+- Sintaxis JavaScript (node --check): correcta para el script de static/index.html.
+- Pruebas automatizadas: 28 pruebas aprobadas.
+- Pruebas cubren menu de 15 opciones, herramientas del agente, filtros de privacidad, endpoints web y flujo de registro-publicacion-solicitud-aceptacion.
+
+Observaciones antes de una demostracion:
+- La conexion con el proveedor de IA requiere configurar una clave valida en .env; no se incluye ninguna clave en esta entrega.
+- La prueba automatizada del endpoint del agente usa un agente simulado; no certifica una llamada real al proveedor Gemini/OpenAI/Ollama.
+- La plataforma web usa CSV como persistencia, adecuado para el MVP academico y pruebas locales.
+- Para despliegue publico se debe configurar STUDYLINK_SECRET_KEY aleatoria y HTTPS. No publicar con la clave predeterminada.
+- La compatibilidad movil debe verificarse en dispositivos/navegadores reales si la rubrica lo exige.
+
+Ejecucion local (Windows):
+1. Abrir terminal en codigo_consola.
+2. py -m venv .venv
+3. .venv\\Scripts\\activate
+4. pip install -r requirements.txt
+5. Copiar .env.example como .env y configurar GEMINI_API_KEY.
+6. Consola: python main.py
+7. Web (otra terminal): python -m uvicorn servidor:app --reload --host 127.0.0.1 --port 8001
+8. Abrir http://127.0.0.1:8001
+
+Pruebas:
+python -m unittest discover -s tests -v
+
+Nota: este informe documenta comprobaciones tecnicas ejecutadas en el entorno de revision; no sustituye la rubrica oficial ni la validacion del docente.
