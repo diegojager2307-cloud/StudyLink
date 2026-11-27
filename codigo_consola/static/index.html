@@ -1461,6 +1461,7 @@
 
       function enLinea(linea) {
         let html = escapar(linea);
+        html = html.replace(/\\([*_`~])/g, "$1");
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
         html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
         html = html.replace(/__(.+?)__/g, "<strong>$1</strong>");
@@ -1580,7 +1581,7 @@
       return salida.join("");
     }
 
-    function agregarMensaje(texto, clase) {
+    function agregarMensaje(texto, clase, opciones = {}) {
       const mensaje = document.createElement("div");
       mensaje.className = "message " + clase;
       const contenido = document.createElement("div");
@@ -1593,16 +1594,10 @@
       }
       mensaje.appendChild(contenido);
 
-      if (clase === "agent" && "speechSynthesis" in window) {
-        const herramientas = document.createElement("div");
-        herramientas.className = "message-tools";
-        const escuchar = document.createElement("button");
-        escuchar.type = "button";
-        escuchar.className = "speak-button";
-        escuchar.textContent = "Escuchar respuesta";
-        escuchar.addEventListener("click", () => hablar(contenido.textContent || texto));
-        herramientas.appendChild(escuchar);
-        mensaje.appendChild(herramientas);
+      // El mensaje provisional "Consultando…" no tiene botón de audio.
+      // La lectura se habilita únicamente cuando existe una respuesta definitiva.
+      if (clase === "agent" && !opciones.cargando) {
+        agregarHerramientasAudio(mensaje, contenido);
       }
 
       cajaChat.appendChild(mensaje);
@@ -1610,20 +1605,77 @@
       return mensaje;
     }
 
-    function hablar(texto) {
-      if (!("speechSynthesis" in window)) { mensajeEstado.textContent = "La lectura por voz no está disponible en este navegador."; return; }
-      window.speechSynthesis.cancel(); const voz = new SpeechSynthesisUtterance(texto); voz.lang = "es-PE"; window.speechSynthesis.speak(voz);
+    function agregarHerramientasAudio(mensaje, contenido) {
+      if (!("speechSynthesis" in window)) return;
+      const anteriores = mensaje.querySelector(".message-tools");
+      if (anteriores) anteriores.remove();
+
+      const herramientas = document.createElement("div");
+      herramientas.className = "message-tools";
+      const escuchar = document.createElement("button");
+      escuchar.type = "button";
+      escuchar.className = "speak-button";
+      escuchar.textContent = "Escuchar respuesta";
+      escuchar.setAttribute("aria-label", "Escuchar la respuesta de StudyLink AI");
+      escuchar.addEventListener("click", () => {
+        const textoPlano = (contenido.innerText || contenido.textContent || "").replace(/\s+/g, " ").trim();
+        hablar(textoPlano, escuchar);
+      });
+      herramientas.appendChild(escuchar);
+      mensaje.appendChild(herramientas);
+    }
+
+    function hablar(texto, boton) {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        mensajeEstado.textContent = "La lectura por voz no está disponible en este navegador.";
+        return;
+      }
+
+      const textoLimpio = String(texto || "").replace(/\s+/g, " ").trim();
+      if (!textoLimpio) {
+        mensajeEstado.textContent = "No hay una respuesta para leer todavía.";
+        return;
+      }
+
+      const sintetizador = window.speechSynthesis;
+      sintetizador.cancel();
+      const voz = new SpeechSynthesisUtterance(textoLimpio);
+      voz.lang = "es-PE";
+      voz.rate = 0.96;
+      voz.pitch = 1;
+
+      const voces = sintetizador.getVoices();
+      const vozEspanol = voces.find(item => item.lang && item.lang.toLowerCase() === "es-pe")
+        || voces.find(item => item.lang && item.lang.toLowerCase().startsWith("es-"))
+        || voces.find(item => item.lang && item.lang.toLowerCase() === "es");
+      if (vozEspanol) voz.voice = vozEspanol;
+
+      const textoOriginalBoton = "Escuchar respuesta";
+      voz.onstart = () => {
+        if (boton) { boton.disabled = true; boton.textContent = "Leyendo respuesta…"; }
+        mensajeEstado.textContent = "Reproduciendo la respuesta…";
+      };
+      voz.onend = () => {
+        if (boton) { boton.disabled = false; boton.textContent = textoOriginalBoton; }
+        mensajeEstado.textContent = "";
+      };
+      voz.onerror = () => {
+        if (boton) { boton.disabled = false; boton.textContent = textoOriginalBoton; }
+        mensajeEstado.textContent = "No se pudo reproducir la respuesta. Intenta nuevamente.";
+      };
+      sintetizador.speak(voz);
     }
 
     async function enviarPregunta(texto) {
       texto = (texto || "").trim(); if (!texto || botonEnviar.disabled) return;
-      agregarMensaje(texto, "user"); const espera = agregarMensaje("Consultando StudyLink AI…", "agent");
+      agregarMensaje(texto, "user"); const espera = agregarMensaje("Consultando StudyLink AI…", "agent", {cargando:true});
       botonEnviar.disabled = true; botonHablar.disabled = true; mensajeEstado.textContent = "Procesando consulta…";
       try {
         const datos = await api("/chat", {method:"POST", body:JSON.stringify({texto})});
         const contenidoRespuesta = espera.querySelector(".markdown-content");
         if (contenidoRespuesta) {
           contenidoRespuesta.innerHTML = convertirMarkdownSeguro(datos.respuesta || "No se recibió una respuesta del asistente.");
+          agregarHerramientasAudio(espera, contenidoRespuesta);
           cajaChat.scrollTop = cajaChat.scrollHeight;
         }
       } catch (error) {
