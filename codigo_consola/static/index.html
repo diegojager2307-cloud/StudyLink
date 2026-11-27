@@ -921,7 +921,7 @@
     .vacancy-pill { padding:5px 8px; border-radius:99px; color:#137a58; background:#e8f8f1; font-size:10px; font-weight:800; white-space:nowrap; }
     .my-space { display:none; }
     .my-space.visible { display:block; }
-    .activity-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; }
+    .activity-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:11px; }
     .activity-card { min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fff; }
     .activity-card h4 { margin:0 0 10px; color:var(--navy); font-size:12px; }
     .activity-item { padding:10px 0; border-top:1px solid #eef2f7; font-size:11px; line-height:1.5; }
@@ -930,6 +930,25 @@
     .activity-item small { color:#7b899c; }
     .activity-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
     .activity-actions button { padding:6px 9px; font-size:10px; }
+    .group-card .action-button.is-pending:disabled { color:#65748a; background:#eef2f6; border-color:#dce3eb; opacity:1; cursor:default; }
+    .group-card .action-button.is-accepted { background:#167a58; border-color:#167a58; }
+    .group-space-modal { width:min(760px,100%); }
+    .group-space-info { margin:0 0 14px; color:var(--muted); font-size:12px; line-height:1.55; }
+    .group-space-feed { display:grid; gap:10px; max-height:38vh; overflow-y:auto; padding:3px 2px 12px; }
+    .forum-empty { padding:20px; border:1px dashed #d8e2ee; border-radius:12px; color:#7b899c; text-align:center; font-size:12px; }
+    .forum-post { padding:13px; border:1px solid #e3eaf3; border-radius:12px; background:#fbfcfe; }
+    .forum-post-head { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-bottom:7px; }
+    .forum-post-head strong { color:var(--navy); font-size:12px; }
+    .forum-post-head time { margin-left:auto; color:#8794a7; font-size:10px; }
+    .forum-post p { margin:6px 0 0; color:#43556e; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+    .forum-file { display:inline-flex; margin-top:9px; padding:7px 10px; border:1px solid #d7e2ef; border-radius:8px; color:var(--blue); background:#fff; font-size:11px; font-weight:750; text-decoration:none; }
+    .forum-file:hover { background:#edf4ff; }
+    .group-space-composer { margin-top:12px; padding-top:15px; border-top:1px solid #e8edf4; }
+    .group-space-composer h3 { margin:0 0 10px; color:var(--navy); font-size:15px; }
+    .group-space-composer textarea { min-height:90px; }
+    .forum-file-label { display:block; margin-bottom:5px; color:#52637c; font-size:10px; font-weight:800; }
+    .forum-file-input { width:100%; padding:9px; border:1px solid #dfe6f0; border-radius:9px; color:#52637c; background:#fbfcfe; font-size:11px; }
+    .forum-post .status { margin-left:0; }
     .status { display:inline-block; margin-left:4px; padding:3px 7px; border-radius:99px; color:#687891; background:#f0f3f8; font-size:9px; font-weight:800; }
     .status.pendiente { color:#966311; background:#fff5df; }
     .status.aceptada { color:#117a57; background:#e5f7ef; }
@@ -1066,6 +1085,7 @@
           <div class="panel-heading"><div><h3>Mi espacio</h3><p id="welcome-user">Administra tus grupos y solicitudes.</p></div><button class="action-button primary" id="btn-publicar-mi-espacio" type="button">+ Publicar grupo</button></div>
           <div class="activity-grid">
             <article class="activity-card"><h4>Mis grupos publicados</h4><div id="mis-grupos"><p class="small-muted">Aún no has publicado grupos.</p></div></article>
+            <article class="activity-card"><h4>Grupos a los que pertenezco</h4><div id="grupos-pertenezco"><p class="small-muted">Todavía no formas parte de otros grupos.</p></div></article>
             <article class="activity-card"><h4>Solicitudes recibidas</h4><div id="solicitudes-recibidas"><p class="small-muted">No tienes solicitudes por revisar.</p></div></article>
             <article class="activity-card"><h4>Mis solicitudes</h4><div id="solicitudes-enviadas"><p class="small-muted">Todavía no has solicitado unirte a un grupo.</p></div></article>
           </div>
@@ -1129,6 +1149,41 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="modal-espacio-grupo" role="dialog" aria-modal="true" aria-labelledby="espacio-grupo-titulo">
+    <div class="modal group-space-modal">
+      <button class="modal-close" type="button" aria-label="Cerrar" data-cerrar="modal-espacio-grupo">×</button>
+      <h2 id="espacio-grupo-titulo">Espacio del grupo</h2>
+      <p class="group-space-info" id="espacio-grupo-info">Cargando información del grupo…</p>
+      <div class="group-space-feed" id="publicaciones-grupo"><div class="forum-empty">Cargando publicaciones…</div></div>
+      <div class="group-space-composer">
+        <h3>Foro del grupo</h3>
+        <form id="form-publicacion">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="publicacion-tipo">Tipo de publicación</label>
+              <select id="publicacion-tipo">
+                <option value="mensaje">Comentario</option>
+                <option value="pregunta">Pregunta</option>
+                <option value="opinion">Opinión</option>
+                <option value="aviso">Aviso</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="forum-file-label" for="publicacion-archivo">Adjuntar archivo (opcional)</label>
+              <input class="forum-file-input" id="publicacion-archivo" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="publicacion-contenido">Comentario</label>
+            <textarea id="publicacion-contenido" maxlength="2000" placeholder="Escribe un comentario, pregunta o aviso para tu grupo…"></textarea>
+          </div>
+          <p class="form-help">Formatos permitidos: PDF, Word, PowerPoint, Excel y TXT. Tamaño máximo: 4 MB.</p>
+          <button class="action-button primary modal-submit" id="btn-publicar-foro" type="submit">Publicar en el foro</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1142,6 +1197,7 @@
     const botonActualizar = $("boton-actualizar");
     let usuario = null;
     let gruposGuardados = [];
+    let grupoActualId = "";
     let temporizadorToast = null;
     const colores = ["#397bc1", "#27a184", "#8b70c5", "#e0a04f", "#5a9ec5", "#d46e85"];
 
@@ -1213,7 +1269,10 @@
         usuario = datos.usuario || null;
       } catch (_) { usuario = null; }
       actualizarNavegacion();
-      if (usuario) await cargarMiEspacio();
+      if (usuario) {
+        await cargarMiEspacio();
+        await cargarGrupos();
+      }
     }
 
     function mostrarErrorDashboard(texto) {
@@ -1353,10 +1412,15 @@
           <h4>${escapar(grupo.nombre)}</h4>
           <p class="group-objective">${escapar(grupo.descripcion)}</p>
           <div class="group-meta"><span>Institución: ${escapar(grupo.institucion)}</span><span>Horario: ${escapar(grupo.horario)}</span><span>Modalidad: ${escapar(grupo.modalidad)} · ${numero(grupo.integrantes_actuales)}/${numero(grupo.max_integrantes)} integrantes</span></div>
-          <button class="action-button primary" type="button" data-solicitar="${escapar(grupo.id)}">Solicitar unirme</button>`;
+          ${grupo.es_creador || grupo.tiene_acceso || grupo.estado_solicitud === "aceptada"
+            ? `<button class="action-button primary is-accepted" type="button" data-abrir-grupo="${escapar(grupo.id)}">Ver grupo</button>`
+            : grupo.estado_solicitud === "pendiente"
+              ? `<button class="action-button is-pending" type="button" disabled>Solicitud enviada</button>`
+              : `<button class="action-button primary" type="button" data-solicitar="${escapar(grupo.id)}">${grupo.estado_solicitud === "rechazada" ? "Solicitar nuevamente" : "Solicitar unirme"}</button>`}`;
         lista.appendChild(tarjeta);
       });
       lista.querySelectorAll("[data-solicitar]").forEach(boton => boton.addEventListener("click", () => solicitarUnirme(boton.dataset.solicitar)));
+      lista.querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
     }
 
     function accionCrearGrupo() {
@@ -1369,7 +1433,8 @@
       try {
         const resultado = await api("/api/grupos/" + encodeURIComponent(id) + "/solicitudes", {method:"POST", body:JSON.stringify({mensaje:"Hola, me gustaría unirme a este grupo."})});
         toast(resultado.mensaje || "Solicitud enviada.");
-        await cargarMiEspacio(); await cargarDashboard();
+        await cargarMiEspacio();
+        await cargarGrupos();
       } catch (error) { toast(error.message); }
     }
 
@@ -1377,13 +1442,121 @@
       if (!usuario) return;
       try {
         const datos = await api("/api/mi-espacio");
-        $("mis-grupos").innerHTML = datos.grupos.length ? datos.grupos.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small><div class="activity-actions"><button class="header-button" type="button" data-eliminar-grupo="${escapar(g.id)}">Eliminar grupo</button></div></div>`).join("") : '<p class="small-muted">Aún no has publicado grupos.</p>';
+        const gruposPropios = datos.grupos || [];
+        const gruposAcceso = datos.grupos_acceso || [];
+        $("mis-grupos").innerHTML = gruposPropios.length ? gruposPropios.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button><button class="header-button" type="button" data-eliminar-grupo="${escapar(g.id)}">Eliminar</button></div></div>`).join("") : '<p class="small-muted">Aún no has publicado grupos.</p>';
         $("mis-grupos").querySelectorAll("[data-eliminar-grupo]").forEach(boton => boton.addEventListener("click", () => eliminarGrupo(boton.dataset.eliminarGrupo)));
-        $("solicitudes-enviadas").innerHTML = datos.solicitudes_enviadas.length ? datos.solicitudes_enviadas.map(s => `<div class="activity-item"><strong>${escapar(s.grupo)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.curso)}</small></div>`).join("") : '<p class="small-muted">Todavía no has solicitado unirte a un grupo.</p>';
+        $("mis-grupos").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
+        const gruposComoIntegrante = gruposAcceso.filter(g => g.rol === "integrante");
+        $("grupos-pertenezco").innerHTML = gruposComoIntegrante.length ? gruposComoIntegrante.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button></div></div>`).join("") : '<p class="small-muted">Todavía no formas parte de otros grupos.</p>';
+        $("grupos-pertenezco").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
+        $("solicitudes-enviadas").innerHTML = datos.solicitudes_enviadas.length ? datos.solicitudes_enviadas.map(s => `<div class="activity-item"><strong>${escapar(s.grupo)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.curso)}</small>${s.estado === "aceptada" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(s.grupo_id)}">Abrir grupo</button></div>` : ""}</div>`).join("") : '<p class="small-muted">Todavía no has solicitado unirte a un grupo.</p>';
+        $("solicitudes-enviadas").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
         $("solicitudes-recibidas").innerHTML = datos.solicitudes_recibidas.length ? datos.solicitudes_recibidas.map(s => `<div class="activity-item"><strong>${escapar(s.nombre)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.grupo)} · ${escapar(s.institucion)}</small><p class="small-muted">${escapar(s.mensaje)}</p>${s.estado === "pendiente" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-decision="aceptada" data-id="${escapar(s.id)}">Aceptar</button><button class="header-button" type="button" data-decision="rechazada" data-id="${escapar(s.id)}">Rechazar</button></div>` : ""}</div>`).join("") : '<p class="small-muted">No tienes solicitudes por revisar.</p>';
         $("solicitudes-recibidas").querySelectorAll("[data-decision]").forEach(boton => boton.addEventListener("click", () => decidirSolicitud(boton.dataset.id, boton.dataset.decision)));
       } catch (error) { toast(error.message); }
     }
+
+    function fechaPublicacion(fecha) {
+      if (!fecha) return "";
+      const valor = new Date(fecha);
+      return Number.isNaN(valor.getTime()) ? "" : valor.toLocaleString("es-PE", {dateStyle:"short", timeStyle:"short"});
+    }
+
+    function mostrarPublicacionesGrupo(publicaciones) {
+      const contenedor = $("publicaciones-grupo");
+      if (!publicaciones || !publicaciones.length) {
+        contenedor.innerHTML = '<div class="forum-empty">Todavía no hay publicaciones. ¡Inicia la conversación de tu grupo!</div>';
+        return;
+      }
+      const tipos = {mensaje:"Comentario", pregunta:"Pregunta", opinion:"Opinión", aviso:"Aviso", documento:"Documento"};
+      contenedor.innerHTML = publicaciones.map(publicacion => {
+        const archivo = publicacion.archivo_nombre
+          ? `<a class="forum-file" href="/api/grupos/${encodeURIComponent(grupoActualId)}/publicaciones/${encodeURIComponent(publicacion.id)}/archivo" target="_blank" rel="noopener">Descargar ${escapar(publicacion.archivo_nombre)}</a>`
+          : "";
+        const contenido = escapar(publicacion.contenido || "").replace(/\n/g, "<br>");
+        return `<article class="forum-post">
+          <div class="forum-post-head">
+            <strong>${escapar(publicacion.autor || "Integrante")}</strong>
+            <span class="status">${escapar(tipos[publicacion.tipo] || "Publicación")}</span>
+            <time>${escapar(fechaPublicacion(publicacion.fecha))}</time>
+          </div>
+          ${contenido ? `<p>${contenido}</p>` : ""}
+          ${archivo}
+        </article>`;
+      }).join("");
+    }
+
+    async function abrirEspacioGrupo(id) {
+      if (!usuario) {
+        abrirAuth("login");
+        toast("Inicia sesión para entrar al espacio del grupo.");
+        return;
+      }
+      grupoActualId = id;
+      $("espacio-grupo-titulo").textContent = "Espacio del grupo";
+      $("espacio-grupo-info").textContent = "Cargando información del grupo…";
+      $("publicaciones-grupo").innerHTML = '<div class="forum-empty">Cargando publicaciones…</div>';
+      $("modal-espacio-grupo").classList.add("open");
+      try {
+        const datos = await api("/api/grupos/" + encodeURIComponent(id) + "/espacio");
+        const grupo = datos.grupo || {};
+        $("espacio-grupo-titulo").textContent = grupo.nombre || "Espacio del grupo";
+        $("espacio-grupo-info").textContent = [grupo.curso, grupo.modalidad, grupo.horario, `${numero(grupo.integrantes_actuales)}/${numero(grupo.max_integrantes)} integrantes`].filter(Boolean).join(" · ");
+        mostrarPublicacionesGrupo(datos.publicaciones || []);
+      } catch (error) {
+        cerrarModal("modal-espacio-grupo");
+        toast(error.message || "No se pudo abrir el espacio del grupo.");
+      }
+    }
+
+    function leerArchivoBase64(archivo) {
+      return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(String(lector.result || "").split(",")[1] || "");
+        lector.onerror = () => reject(new Error("No se pudo leer el archivo seleccionado."));
+        lector.readAsDataURL(archivo);
+      });
+    }
+
+    $("form-publicacion").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      if (!grupoActualId) return;
+      const boton = $("btn-publicar-foro");
+      const contenido = $("publicacion-contenido").value.trim();
+      const archivo = $("publicacion-archivo").files[0];
+      if (!contenido && !archivo) {
+        toast("Escribe un comentario o adjunta un archivo.");
+        return;
+      }
+      if (archivo && archivo.size > 4 * 1024 * 1024) {
+        toast("El archivo no debe superar los 4 MB.");
+        return;
+      }
+      boton.disabled = true;
+      boton.textContent = "Publicando…";
+      try {
+        const archivoBase64 = archivo ? await leerArchivoBase64(archivo) : "";
+        const datos = {
+          tipo: archivo ? "documento" : $("publicacion-tipo").value,
+          contenido,
+          archivo_nombre: archivo ? archivo.name : "",
+          archivo_base64: archivoBase64
+        };
+        await api("/api/grupos/" + encodeURIComponent(grupoActualId) + "/publicaciones", {
+          method:"POST",
+          body:JSON.stringify(datos)
+        });
+        $("form-publicacion").reset();
+        toast("Tu publicación se compartió correctamente.");
+        await abrirEspacioGrupo(grupoActualId);
+      } catch (error) {
+        toast(error.message || "No se pudo publicar en el grupo.");
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "Publicar en el foro";
+      }
+    });
 
     async function eliminarGrupo(id) {
       if (!window.confirm("¿Seguro que deseas eliminar este grupo? Dejará de aparecer en las publicaciones y sus solicitudes pendientes se cerrarán.")) return;
@@ -1401,7 +1574,9 @@
       try {
         const resultado = await api("/api/solicitudes/" + encodeURIComponent(id) + "/decision", {method:"POST", body:JSON.stringify({decision})});
         toast(resultado.mensaje || "Solicitud actualizada.");
-        await cargarMiEspacio(); await cargarDashboard();
+        await cargarMiEspacio();
+        await cargarGrupos();
+        await cargarDashboard();
       } catch (error) { toast(error.message); }
     }
 
@@ -1412,7 +1587,7 @@
       try {
         const resultado = await api("/api/registro", {method:"POST", body:JSON.stringify(datos)});
         usuario = resultado.usuario; actualizarNavegacion(); cerrarModal("modal-auth"); formulario.reset();
-        toast("Cuenta creada correctamente. ¡Bienvenido a StudyLink!"); await cargarMiEspacio(); await cargarDashboard();
+        toast("Cuenta creada correctamente. ¡Bienvenido a StudyLink!"); await cargarMiEspacio(); await cargarGrupos(); await cargarDashboard();
       } catch (error) { mostrarMensaje("auth-message", error.message); }
     });
 
@@ -1423,13 +1598,13 @@
       try {
         const resultado = await api("/api/login", {method:"POST", body:JSON.stringify(datos)});
         usuario = resultado.usuario; actualizarNavegacion(); cerrarModal("modal-auth"); formulario.reset();
-        toast("Sesión iniciada correctamente."); await cargarMiEspacio();
+        toast("Sesión iniciada correctamente."); await cargarMiEspacio(); await cargarGrupos();
       } catch (error) { mostrarMensaje("auth-message", error.message); }
     });
 
     async function cerrarSesion() {
       try { await api("/api/logout", {method:"POST", body:"{}"}); } catch (_) {}
-      usuario = null; actualizarNavegacion(); toast("Has cerrado sesión.");
+      usuario = null; actualizarNavegacion(); toast("Has cerrado sesión."); await cargarGrupos();
     }
 
     $("form-grupo").addEventListener("submit", async evento => {
