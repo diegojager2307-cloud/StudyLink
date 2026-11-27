@@ -647,6 +647,30 @@
       white-space: pre-wrap;
     }
 
+    /* Formato legible para las respuestas Markdown del asistente. */
+    .message .markdown-content { white-space: normal; }
+    .message .markdown-content p { margin: 0 0 8px; }
+    .message .markdown-content p:last-child { margin-bottom: 0; }
+    .message .markdown-content strong { font-weight: 800; }
+    .message .markdown-content em { font-style: italic; }
+    .message .markdown-content ul,
+    .message .markdown-content ol { margin: 6px 0 9px; padding-left: 21px; }
+    .message .markdown-content li { margin: 3px 0; }
+    .message .markdown-content h1,
+    .message .markdown-content h2,
+    .message .markdown-content h3 { margin: 9px 0 5px; color: #203b60; line-height: 1.35; }
+    .message .markdown-content h1 { font-size: 15px; }
+    .message .markdown-content h2 { font-size: 14px; }
+    .message .markdown-content h3 { font-size: 13px; }
+    .message .markdown-content blockquote { margin: 7px 0; padding: 5px 9px; border-left: 3px solid #9bb8dc; color: #5b6d84; background: #e8eef6; }
+    .message .markdown-content code { padding: 1px 4px; border-radius: 4px; color: #284d78; background: #e4ebf4; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .94em; }
+    .message .markdown-content pre { max-width: 100%; margin: 8px 0; padding: 9px; overflow-x: auto; border-radius: 8px; color: #eaf1fb; background: #172b45; white-space: pre; }
+    .message .markdown-content pre code { padding: 0; color: inherit; background: transparent; }
+    .message .markdown-content table { display: block; max-width: 100%; margin: 8px 0; overflow-x: auto; border-collapse: collapse; white-space: normal; }
+    .message .markdown-content th,
+    .message .markdown-content td { padding: 5px 7px; border: 1px solid #dce4ef; color: inherit; font-size: 10px; white-space: normal; }
+    .message .markdown-content th { color: #294b72; background: #e7eef8; }
+
     .message.user {
       margin-left: auto;
       color: #164b91;
@@ -1424,15 +1448,166 @@
       } catch (error) { mostrarMensaje("grupo-message", error.message); }
     });
 
-    function agregarMensaje(texto, clase) {
-      const mensaje = document.createElement("div"); mensaje.className = "message " + clase;
-      const contenido = document.createElement("div"); contenido.textContent = texto; mensaje.appendChild(contenido);
-      if (clase === "agent" && "speechSynthesis" in window) {
-        const herramientas = document.createElement("div"); herramientas.className = "message-tools";
-        const escuchar = document.createElement("button"); escuchar.type = "button"; escuchar.className = "speak-button"; escuchar.textContent = "Escuchar respuesta";
-        escuchar.addEventListener("click", () => hablar(texto)); herramientas.appendChild(escuchar); mensaje.appendChild(herramientas);
+    function convertirMarkdownSeguro(texto) {
+      const bloquesCodigo = [];
+      let contenido = String(texto ?? "").replace(/\r\n?/g, "\n");
+
+      // Se guardan primero los bloques de código para no interpretar su contenido como Markdown.
+      contenido = contenido.replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, (_, codigo) => {
+        const indice = bloquesCodigo.length;
+        bloquesCodigo.push(`<pre><code>${escapar(codigo.replace(/\n$/, ""))}</code></pre>`);
+        return `\nSTUDYLINKCODIGO${indice}FIN\n`;
+      });
+
+      function enLinea(linea) {
+        let html = escapar(linea);
+        html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+        html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        html = html.replace(/__(.+?)__/g, "<strong>$1</strong>");
+        html = html.replace(/~~(.+?)~~/g, "<del>$1</del>");
+        html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        return html;
       }
-      cajaChat.appendChild(mensaje); cajaChat.scrollTop = cajaChat.scrollHeight; return mensaje;
+
+      function celdasTabla(linea) {
+        return linea.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(celda => celda.trim());
+      }
+
+      const lineas = contenido.split("\n");
+      const salida = [];
+      let parrafo = [];
+      let tipoLista = "";
+
+      function cerrarParrafo() {
+        if (parrafo.length) {
+          salida.push(`<p>${parrafo.map(enLinea).join("<br>")}</p>`);
+          parrafo = [];
+        }
+      }
+
+      function cerrarLista() {
+        if (tipoLista) {
+          salida.push(`</${tipoLista}>`);
+          tipoLista = "";
+        }
+      }
+
+      function cerrarBloquesTexto() {
+        cerrarParrafo();
+        cerrarLista();
+      }
+
+      for (let i = 0; i < lineas.length; i++) {
+        const linea = lineas[i];
+        const limpia = linea.trim();
+
+        if (!limpia) {
+          cerrarBloquesTexto();
+          continue;
+        }
+
+        const codigo = limpia.match(/^STUDYLINKCODIGO(\d+)FIN$/);
+        if (codigo) {
+          cerrarBloquesTexto();
+          salida.push(bloquesCodigo[Number(codigo[1])] || "");
+          continue;
+        }
+
+        if (i + 1 < lineas.length && limpia.includes("|") &&
+            /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(lineas[i + 1].trim())) {
+          cerrarBloquesTexto();
+          const encabezados = celdasTabla(linea);
+          i += 2; // Omite la fila separadora.
+          const filas = [];
+          while (i < lineas.length && lineas[i].trim().includes("|")) {
+            filas.push(celdasTabla(lineas[i]));
+            i++;
+          }
+          i--;
+          let tabla = "<table><thead><tr>";
+          encabezados.forEach(celda => { tabla += `<th>${enLinea(celda)}</th>`; });
+          tabla += "</tr></thead><tbody>";
+          filas.forEach(fila => {
+            tabla += "<tr>";
+            encabezados.forEach((_, indice) => { tabla += `<td>${enLinea(fila[indice] || "")}</td>`; });
+            tabla += "</tr>";
+          });
+          tabla += "</tbody></table>";
+          salida.push(tabla);
+          continue;
+        }
+
+        const encabezado = limpia.match(/^(#{1,3})\s+(.+)$/);
+        if (encabezado) {
+          cerrarBloquesTexto();
+          const nivel = encabezado[1].length;
+          salida.push(`<h${nivel}>${enLinea(encabezado[2])}</h${nivel}>`);
+          continue;
+        }
+
+        const viñeta = limpia.match(/^[-*•]\s+(.+)$/);
+        const numerada = limpia.match(/^\d+[.)]\s+(.+)$/);
+        if (viñeta || numerada) {
+          cerrarParrafo();
+          const nuevoTipo = viñeta ? "ul" : "ol";
+          if (tipoLista && tipoLista !== nuevoTipo) cerrarLista();
+          if (!tipoLista) {
+            tipoLista = nuevoTipo;
+            salida.push(`<${tipoLista}>`);
+          }
+          salida.push(`<li>${enLinea((viñeta || numerada)[1])}</li>`);
+          continue;
+        }
+
+        const cita = limpia.match(/^>\s?(.*)$/);
+        if (cita) {
+          cerrarBloquesTexto();
+          salida.push(`<blockquote>${enLinea(cita[1])}</blockquote>`);
+          continue;
+        }
+
+        if (/^(---+|___+|\*\*\*+)$/.test(limpia)) {
+          cerrarBloquesTexto();
+          salida.push("<hr>");
+          continue;
+        }
+
+        cerrarLista();
+        parrafo.push(linea);
+      }
+
+      cerrarBloquesTexto();
+      return salida.join("");
+    }
+
+    function agregarMensaje(texto, clase) {
+      const mensaje = document.createElement("div");
+      mensaje.className = "message " + clase;
+      const contenido = document.createElement("div");
+
+      if (clase === "agent") {
+        contenido.className = "markdown-content";
+        contenido.innerHTML = convertirMarkdownSeguro(texto);
+      } else {
+        contenido.textContent = texto;
+      }
+      mensaje.appendChild(contenido);
+
+      if (clase === "agent" && "speechSynthesis" in window) {
+        const herramientas = document.createElement("div");
+        herramientas.className = "message-tools";
+        const escuchar = document.createElement("button");
+        escuchar.type = "button";
+        escuchar.className = "speak-button";
+        escuchar.textContent = "Escuchar respuesta";
+        escuchar.addEventListener("click", () => hablar(contenido.textContent || texto));
+        herramientas.appendChild(escuchar);
+        mensaje.appendChild(herramientas);
+      }
+
+      cajaChat.appendChild(mensaje);
+      cajaChat.scrollTop = cajaChat.scrollHeight;
+      return mensaje;
     }
 
     function hablar(texto) {
@@ -1446,8 +1621,18 @@
       botonEnviar.disabled = true; botonHablar.disabled = true; mensajeEstado.textContent = "Procesando consulta…";
       try {
         const datos = await api("/chat", {method:"POST", body:JSON.stringify({texto})});
-        espera.firstChild.textContent = datos.respuesta || "No se recibió una respuesta del asistente.";
-      } catch (error) { espera.firstChild.textContent = error.message || "No se pudo conectar con StudyLink."; }
+        const contenidoRespuesta = espera.querySelector(".markdown-content");
+        if (contenidoRespuesta) {
+          contenidoRespuesta.innerHTML = convertirMarkdownSeguro(datos.respuesta || "No se recibió una respuesta del asistente.");
+          cajaChat.scrollTop = cajaChat.scrollHeight;
+        }
+      } catch (error) {
+        const contenidoRespuesta = espera.querySelector(".markdown-content");
+        if (contenidoRespuesta) {
+          contenidoRespuesta.textContent = error.message || "No se pudo conectar con StudyLink.";
+          cajaChat.scrollTop = cajaChat.scrollHeight;
+        }
+      }
       finally { botonEnviar.disabled = false; botonHablar.disabled = false; mensajeEstado.textContent = ""; cajaTexto.focus(); }
     }
 
