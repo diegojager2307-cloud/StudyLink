@@ -33,6 +33,12 @@ from seguridad import consulta_restringida, MENSAJE_PRIVACIDAD
 logger = logging.getLogger("studylink")
 
 app = FastAPI(title="StudyLink", version="2.1.0")
+
+
+@app.get("/health", include_in_schema=False)
+def health_check():
+    """Endpoint liviano para la comprobación de salud de Render."""
+    return {"status": "ok"}
 CARPETA = Path(__file__).resolve().parent
 PAGINA = CARPETA / "static" / "index.html"
 DATOS_WEB = CARPETA / "data" / "web"
@@ -88,8 +94,3 @@ def guardar_filas(ruta, filas):
         escritor = csv.DictWriter(archivo, fieldnames=encabezados)
         escritor.writeheader()
         escritor.writerows(filas)
-    temporal.replace(ruta)
-
-
-def ahora():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
