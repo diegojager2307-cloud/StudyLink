@@ -1,1 +1,22 @@
+codigo,nombre,codigo_curso,objetivo,integrantes
+G01,Fundamentos ALG,ALG,Reforzar contenidos de Algoritmos,
+G02,Repaso semanal ALG,ALG,Reforzar contenidos de Algoritmos,E011
+G03,Ejercicios prácticos ALG,ALG,Reforzar contenidos de Algoritmos,E016
+G04,Resolución de problemas ALG,ALG,Reforzar contenidos de Algoritmos,E021;E028
+G05,Preparación parcial ALG,ALG,Reforzar contenidos de Algoritmos,E026;E033
+G06,Trabajo colaborativo ALG,ALG,Reforzar contenidos de Algoritmos,E031;E038
+G07,Consultas de clase ALG,ALG,Reforzar contenidos de Algoritmos,E036;E043;E005
+G08,Sesión guiada MAT,MAT,Reforzar contenidos de Matemática Discreta,E041;E003;E010
+G09,Práctica de ejercicios MAT,MAT,Reforzar contenidos de Matemática Discreta,E001;E008;E015
+G10,Revisión de teoría MAT,MAT,Reforzar contenidos de Matemática Discreta,E006;E013;E020
+G11,Autoevaluación MAT,MAT,Reforzar contenidos de Matemática Discreta,E011;E018;E025;E032
+G12,Problemas de examen MAT,MAT,Reforzar contenidos de Matemática Discreta,E016;E023;E030;E037
+G13,Sesión grupal MAT,MAT,Reforzar contenidos de Matemática Discreta,E021;E028;E035;E042
+G14,Aplicación de conceptos PRO,PRO,Reforzar contenidos de Programación,E026;E033;E040;E002;E009
+G15,Ejercicios del curso PRO,PRO,Reforzar contenidos de Programación,E031;E038;E045;E007;E014
+G16,Preparación de pruebas PRO,PRO,Reforzar contenidos de Programación,E036;E043;E005;E012;E019
+G17,Laboratorio aplicado PRO,PRO,Reforzar contenidos de Programación,E041;E003;E010;E017;E024;E031
+G18,Taller de aprendizaje EST,EST,Reforzar contenidos de Estadística,E001;E008;E015;E022;E029;E036
+G19,Resolución de casos EST,EST,Reforzar contenidos de Estadística,E006;E013;E020;E027;E034;E041;E003
+G20,Práctica final EST,EST,Reforzar contenidos de Estadística,E011;E018;E025;E032;E039;E001;E008
 
