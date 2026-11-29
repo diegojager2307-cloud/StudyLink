@@ -1017,6 +1017,71 @@
     .tb3-note { margin-top: 13px; padding: 10px 12px; border-radius: 9px; color: #52647c; background: #f3f7fc; font-size: 11px; line-height: 1.55; }
     @media (max-width: 700px) { .tb3-analysis-grid { grid-template-columns: 1fr; } }
 
+
+    /* Panel de administración global de StudyLink. */
+    .admin-badge {
+      display:inline-flex; align-items:center; gap:5px; padding:7px 10px;
+      border:1px solid #c9d9ef; border-radius:999px; color:#245493;
+      background:#edf4ff; font-size:10px; font-weight:850; letter-spacing:.35px;
+      white-space:nowrap;
+    }
+    .admin-panel {
+      margin:0 0 16px; padding:17px; border:1px solid #d7e4f4;
+      border-radius:14px; background:linear-gradient(135deg,#f7faff,#eef5ff);
+    }
+    .admin-panel-head {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap; gap:10px; margin-bottom:13px;
+    }
+    .admin-kicker {
+      display:block; margin-bottom:5px; color:#3974b5;
+      font-size:9px; font-weight:900; letter-spacing:1px;
+    }
+    .admin-panel-head h3 { margin:0; color:var(--navy); font-size:16px; }
+    .admin-panel-head p { margin:5px 0 0; color:#718198; font-size:11px; line-height:1.5; }
+    .admin-email {
+      padding:7px 10px; border:1px solid #dbe6f3; border-radius:8px;
+      color:#526b8a; background:#fff; font-size:10px; overflow-wrap:anywhere;
+    }
+    .admin-stats {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px;
+      margin-bottom:13px;
+    }
+    .admin-stat {
+      padding:12px; border:1px solid #e0e9f4; border-radius:10px; background:#fff;
+    }
+    .admin-stat span { display:block; color:#78879b; font-size:10px; line-height:1.4; }
+    .admin-stat strong { display:block; margin-top:5px; color:var(--navy); font-size:23px; line-height:1; }
+    .admin-groups-card {
+      padding:13px; border:1px solid #e0e9f4; border-radius:11px; background:#fff;
+    }
+    .admin-groups-heading {
+      display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:8px; margin-bottom:8px;
+    }
+    .admin-groups-heading h4 { margin:0; color:var(--navy); font-size:12px; }
+    .admin-groups-heading span { color:#8794a6; font-size:10px; }
+    .admin-group-list { max-height:360px; overflow-y:auto; padding-right:4px; }
+    .admin-group-item {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:11px 0; border-top:1px solid #eef2f7;
+    }
+    .admin-group-item:first-child { border-top:0; }
+    .admin-group-copy { min-width:0; }
+    .admin-group-copy strong { display:block; color:#273c59; font-size:11px; overflow-wrap:anywhere; }
+    .admin-group-copy small { display:block; margin-top:4px; color:#7b899c; font-size:10px; line-height:1.5; }
+    .admin-group-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; flex:0 0 auto; }
+    .admin-group-actions button { padding:7px 9px; font-size:10px; }
+    #solicitudes-recibidas.admin-global-list {
+      max-height:430px; overflow-y:auto; padding-right:4px;
+    }
+    .admin-request-meta { display:block; margin-top:4px; color:#7b899c; font-size:10px; line-height:1.5; }
+    @media (max-width:700px) {
+      .admin-stats { grid-template-columns:1fr; }
+      .admin-group-item { align-items:flex-start; flex-direction:column; }
+      .admin-group-actions { justify-content:flex-start; }
+    }
+
   </style>
 </head>
 <body>
@@ -1030,6 +1095,8 @@
         <div class="top-label"><span class="top-dot"></span>Comunidad académica</div>
         <div class="nav-actions">
           <span class="user-label hidden" id="usuario-etiqueta"></span>
+          <span class="admin-badge hidden" id="admin-badge">★ Administrador</span>
+          <button class="header-button hidden" id="btn-admin-panel" type="button">Panel admin</button>
           <button class="header-button hidden" id="btn-mi-espacio" type="button">Mi espacio</button>
           <button class="header-button" id="btn-login" type="button">Ingresar</button>
           <button class="action-button primary" id="btn-register" type="button">Crear cuenta</button>
@@ -1126,10 +1193,31 @@
 
         <section class="panel my-space" id="mi-espacio">
           <div class="panel-heading"><div><h3>Mi espacio</h3><p id="welcome-user">Administra tus grupos y solicitudes.</p></div><button class="action-button primary" id="btn-publicar-mi-espacio" type="button">+ Publicar grupo</button></div>
+
+          <section class="admin-panel hidden" id="admin-panel" aria-label="Panel de administrador">
+            <div class="admin-panel-head">
+              <div>
+                <span class="admin-kicker">CONTROL GLOBAL DE LA PLATAFORMA</span>
+                <h3>Panel de administrador</h3>
+                <p>Desde aquí puedes supervisar todos los grupos y gestionar las solicitudes de unión de los estudiantes.</p>
+              </div>
+              <span class="admin-email">diego.monterogeri@gmail.com</span>
+            </div>
+            <div class="admin-stats">
+              <article class="admin-stat"><span>Grupos activos</span><strong id="admin-total-grupos">0</strong></article>
+              <article class="admin-stat"><span>Solicitudes recibidas</span><strong id="admin-total-solicitudes">0</strong></article>
+              <article class="admin-stat"><span>Pendientes de revisión</span><strong id="admin-pendientes">0</strong></article>
+            </div>
+            <article class="admin-groups-card">
+              <div class="admin-groups-heading"><h4>Administrar todos los grupos</h4><span id="admin-grupos-caption">0 grupos activos</span></div>
+              <div class="admin-group-list" id="admin-grupos"><p class="small-muted">Cargando grupos…</p></div>
+            </article>
+          </section>
+
           <div class="activity-grid">
             <article class="activity-card"><h4>Mis grupos publicados</h4><div id="mis-grupos"><p class="small-muted">Aún no has publicado grupos.</p></div></article>
-            <article class="activity-card"><h4>Grupos a los que pertenezco</h4><div id="grupos-pertenezco"><p class="small-muted">Todavía no formas parte de otros grupos.</p></div></article>
-            <article class="activity-card"><h4>Solicitudes recibidas</h4><div id="solicitudes-recibidas"><p class="small-muted">No tienes solicitudes por revisar.</p></div></article>
+            <article class="activity-card" id="card-grupos-pertenezco"><h4>Grupos a los que pertenezco</h4><div id="grupos-pertenezco"><p class="small-muted">Todavía no formas parte de otros grupos.</p></div></article>
+            <article class="activity-card"><h4 id="titulo-solicitudes-recibidas">Solicitudes recibidas</h4><div id="solicitudes-recibidas"><p class="small-muted">No tienes solicitudes por revisar.</p></div></article>
             <article class="activity-card"><h4>Mis solicitudes</h4><div id="solicitudes-enviadas"><p class="small-muted">Todavía no has solicitado unirte a un grupo.</p></div></article>
           </div>
         </section>
@@ -1294,15 +1382,20 @@
 
     function actualizarNavegacion() {
       const autenticado = Boolean(usuario);
+      const esAdmin = Boolean(usuario && usuario.es_admin);
       $("btn-login").classList.toggle("hidden", autenticado);
       $("btn-register").classList.toggle("hidden", autenticado);
       $("btn-mi-espacio").classList.toggle("hidden", !autenticado);
       $("btn-logout").classList.toggle("hidden", !autenticado);
       $("usuario-etiqueta").classList.toggle("hidden", !autenticado);
+      $("admin-badge").classList.toggle("hidden", !esAdmin);
+      $("btn-admin-panel").classList.toggle("hidden", !esAdmin);
       $("mi-espacio").classList.toggle("visible", autenticado);
       if (autenticado) {
         $("usuario-etiqueta").textContent = usuario.nombre;
-        $("welcome-user").textContent = "Hola, " + usuario.nombre + ". Aquí puedes administrar tus grupos y solicitudes.";
+        $("welcome-user").textContent = esAdmin
+          ? "Hola, " + usuario.nombre + ". Tienes permisos de administrador general de StudyLink."
+          : "Hola, " + usuario.nombre + ". Aquí puedes administrar tus grupos y solicitudes.";
       }
     }
 
@@ -1487,17 +1580,86 @@
         const datos = await api("/api/mi-espacio");
         const gruposPropios = datos.grupos || [];
         const gruposAcceso = datos.grupos_acceso || [];
-        $("mis-grupos").innerHTML = gruposPropios.length ? gruposPropios.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button><button class="header-button" type="button" data-eliminar-grupo="${escapar(g.id)}">Eliminar</button></div></div>`).join("") : '<p class="small-muted">Aún no has publicado grupos.</p>';
+        const solicitudesEnviadas = datos.solicitudes_enviadas || [];
+        const solicitudesRecibidas = datos.solicitudes_recibidas || [];
+        const esAdmin = Boolean(datos.es_admin || (usuario && usuario.es_admin));
+
+        $("admin-panel").classList.toggle("hidden", !esAdmin);
+        $("admin-badge").classList.toggle("hidden", !esAdmin);
+        $("btn-admin-panel").classList.toggle("hidden", !esAdmin);
+        $("card-grupos-pertenezco").classList.toggle("hidden", esAdmin);
+        $("titulo-solicitudes-recibidas").textContent = esAdmin
+          ? "Solicitudes de todos los grupos"
+          : "Solicitudes recibidas";
+        $("solicitudes-recibidas").classList.toggle("admin-global-list", esAdmin);
+
+        $("mis-grupos").innerHTML = gruposPropios.length
+          ? gruposPropios.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button><button class="header-button" type="button" data-eliminar-grupo="${escapar(g.id)}">Eliminar</button></div></div>`).join("")
+          : '<p class="small-muted">Aún no has publicado grupos.</p>';
         $("mis-grupos").querySelectorAll("[data-eliminar-grupo]").forEach(boton => boton.addEventListener("click", () => eliminarGrupo(boton.dataset.eliminarGrupo)));
         $("mis-grupos").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
+
         const gruposComoIntegrante = gruposAcceso.filter(g => g.rol === "integrante");
-        $("grupos-pertenezco").innerHTML = gruposComoIntegrante.length ? gruposComoIntegrante.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button></div></div>`).join("") : '<p class="small-muted">Todavía no formas parte de otros grupos.</p>';
+        $("grupos-pertenezco").innerHTML = gruposComoIntegrante.length
+          ? gruposComoIntegrante.map(g => `<div class="activity-item"><strong>${escapar(g.nombre)}</strong><small>${escapar(g.curso)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes</small><div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(g.id)}">Abrir grupo</button></div></div>`).join("")
+          : '<p class="small-muted">Todavía no formas parte de otros grupos.</p>';
         $("grupos-pertenezco").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
-        $("solicitudes-enviadas").innerHTML = datos.solicitudes_enviadas.length ? datos.solicitudes_enviadas.map(s => `<div class="activity-item"><strong>${escapar(s.grupo)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.curso)}</small>${s.estado === "aceptada" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(s.grupo_id)}">Abrir grupo</button></div>` : ""}</div>`).join("") : '<p class="small-muted">Todavía no has solicitado unirte a un grupo.</p>';
+
+        $("solicitudes-enviadas").innerHTML = solicitudesEnviadas.length
+          ? solicitudesEnviadas.map(s => `<div class="activity-item"><strong>${escapar(s.grupo)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.curso)}</small>${s.estado === "aceptada" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-abrir-grupo="${escapar(s.grupo_id)}">Abrir grupo</button></div>` : ""}</div>`).join("")
+          : '<p class="small-muted">Todavía no has solicitado unirte a un grupo.</p>';
         $("solicitudes-enviadas").querySelectorAll("[data-abrir-grupo]").forEach(boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.abrirGrupo)));
-        $("solicitudes-recibidas").innerHTML = datos.solicitudes_recibidas.length ? datos.solicitudes_recibidas.map(s => `<div class="activity-item"><strong>${escapar(s.nombre)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong><small>${escapar(s.grupo)} · ${escapar(s.institucion)}</small><p class="small-muted">${escapar(s.mensaje)}</p>${s.estado === "pendiente" ? `<div class="activity-actions"><button class="action-button primary" type="button" data-decision="aceptada" data-id="${escapar(s.id)}">Aceptar</button><button class="header-button" type="button" data-decision="rechazada" data-id="${escapar(s.id)}">Rechazar</button></div>` : ""}</div>`).join("") : '<p class="small-muted">No tienes solicitudes por revisar.</p>';
+
+        $("solicitudes-recibidas").innerHTML = solicitudesRecibidas.length
+          ? solicitudesRecibidas.map(s => {
+              const metadatos = esAdmin
+                ? `<span class="admin-request-meta">Grupo: ${escapar(s.grupo)} · Curso: ${escapar(s.curso)}</span><span class="admin-request-meta">Creador del grupo: ${escapar(s.creador || "No disponible")}</span><span class="admin-request-meta">Institución del estudiante: ${escapar(s.institucion || "No especificada")}</span>`
+                : `<small>${escapar(s.grupo)} · ${escapar(s.institucion)}</small>`;
+              const acciones = s.estado === "pendiente"
+                ? `<div class="activity-actions"><button class="action-button primary" type="button" data-decision="aceptada" data-id="${escapar(s.id)}">Aceptar</button><button class="header-button" type="button" data-decision="rechazada" data-id="${escapar(s.id)}">Rechazar</button></div>`
+                : "";
+              return `<div class="activity-item"><strong>${escapar(s.nombre)} <span class="status ${escapar(s.estado)}">${escapar(s.estado)}</span></strong>${metadatos}<p class="small-muted">${escapar(s.mensaje)}</p>${acciones}</div>`;
+            }).join("")
+          : '<p class="small-muted">No tienes solicitudes por revisar.</p>';
         $("solicitudes-recibidas").querySelectorAll("[data-decision]").forEach(boton => boton.addEventListener("click", () => decidirSolicitud(boton.dataset.id, boton.dataset.decision)));
-      } catch (error) { toast(error.message); }
+
+        if (esAdmin) {
+          const pendientes = solicitudesRecibidas.filter(s => s.estado === "pendiente").length;
+          $("admin-total-grupos").textContent = numero(gruposAcceso.length);
+          $("admin-total-solicitudes").textContent = numero(solicitudesRecibidas.length);
+          $("admin-pendientes").textContent = numero(
+            datos.solicitudes_pendientes_globales ?? pendientes
+          );
+          $("admin-grupos-caption").textContent = `${numero(gruposAcceso.length)} grupos activos`;
+
+          $("admin-grupos").innerHTML = gruposAcceso.length
+            ? gruposAcceso.map(g => `<div class="admin-group-item">
+                <div class="admin-group-copy">
+                  <strong>${escapar(g.nombre)}</strong>
+                  <small>${escapar(g.curso)} · ${escapar(g.institucion)}<br>${escapar(g.modalidad)} · ${escapar(g.horario)} · ${numero(g.integrantes_actuales)}/${numero(g.max_integrantes)} integrantes · ${numero(g.vacantes)} vacantes</small>
+                </div>
+                <div class="admin-group-actions">
+                  <button class="action-button primary" type="button" data-admin-abrir="${escapar(g.id)}">Abrir espacio</button>
+                  <button class="header-button" type="button" data-admin-eliminar="${escapar(g.id)}">Eliminar</button>
+                </div>
+              </div>`).join("")
+            : '<p class="small-muted">Todavía no hay grupos activos en la plataforma.</p>';
+
+          $("admin-grupos").querySelectorAll("[data-admin-abrir]").forEach(
+            boton => boton.addEventListener("click", () => abrirEspacioGrupo(boton.dataset.adminAbrir))
+          );
+          $("admin-grupos").querySelectorAll("[data-admin-eliminar]").forEach(
+            boton => boton.addEventListener("click", () => eliminarGrupo(boton.dataset.adminEliminar))
+          );
+        } else {
+          $("admin-grupos").replaceChildren();
+          $("admin-total-grupos").textContent = "0";
+          $("admin-total-solicitudes").textContent = "0";
+          $("admin-pendientes").textContent = "0";
+        }
+      } catch (error) {
+        toast(error.message);
+      }
     }
 
     function fechaPublicacion(fecha) {
@@ -1916,6 +2078,7 @@
     $("btn-login").addEventListener("click", () => abrirAuth("login"));
     $("btn-register").addEventListener("click", () => abrirAuth("registro"));
     $("btn-mi-espacio").addEventListener("click", () => { $("mi-espacio").scrollIntoView({behavior:"smooth"}); cargarMiEspacio(); });
+    $("btn-admin-panel").addEventListener("click", () => { $("mi-espacio").scrollIntoView({behavior:"smooth"}); cargarMiEspacio(); });
     $("btn-logout").addEventListener("click", cerrarSesion);
     $("btn-crear-grupo").addEventListener("click", accionCrearGrupo);
     $("btn-crear-grupo-lista").addEventListener("click", accionCrearGrupo);
