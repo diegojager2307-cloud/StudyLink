@@ -1,0 +1,21 @@
+id,creador_id,nombre,curso,institucion,alcance,modalidad,horario,max_integrantes,descripcion,fecha_creacion,activo
+demo-g01,demo-e001,Fundamentos ALG,Algoritmos,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-01T12:00:00+00:00,1
+demo-g02,demo-e011,Repaso semanal ALG,Algoritmos,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-02T12:00:00+00:00,1
+demo-g03,demo-e016,Ejercicios prácticos ALG,Algoritmos,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-03T12:00:00+00:00,1
+demo-g04,demo-e021,Resolución de problemas ALG,Algoritmos,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-04T12:00:00+00:00,1
+demo-g05,demo-e026,Preparación parcial ALG,Algoritmos,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-05T12:00:00+00:00,1
+demo-g06,demo-e031,Trabajo colaborativo ALG,Algoritmos,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-06T12:00:00+00:00,1
+demo-g07,demo-e036,Consultas de clase ALG,Algoritmos,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,6,Reforzar contenidos de Algoritmos,2026-11-07T12:00:00+00:00,1
+demo-g08,demo-e041,Sesión guiada MAT,Matemática Discreta,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-08T12:00:00+00:00,1
+demo-g09,demo-e001,Práctica de ejercicios MAT,Matemática Discreta,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-09T12:00:00+00:00,1
+demo-g10,demo-e006,Revisión de teoría MAT,Matemática Discreta,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-10T12:00:00+00:00,1
+demo-g11,demo-e011,Autoevaluación MAT,Matemática Discreta,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-11T12:00:00+00:00,1
+demo-g12,demo-e016,Problemas de examen MAT,Matemática Discreta,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-12T12:00:00+00:00,1
+demo-g13,demo-e021,Sesión grupal MAT,Matemática Discreta,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,6,Reforzar contenidos de Matemática Discreta,2026-11-13T12:00:00+00:00,1
+demo-g14,demo-e026,Aplicación de conceptos PRO,Programación,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,7,Reforzar contenidos de Programación,2026-11-14T12:00:00+00:00,1
+demo-g15,demo-e031,Ejercicios del curso PRO,Programación,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,7,Reforzar contenidos de Programación,2026-11-15T12:00:00+00:00,1
+demo-g16,demo-e036,Preparación de pruebas PRO,Programación,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,7,Reforzar contenidos de Programación,2026-11-16T12:00:00+00:00,1
+demo-g17,demo-e041,Laboratorio aplicado PRO,Programación,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,8,Reforzar contenidos de Programación,2026-11-17T12:00:00+00:00,1
+demo-g18,demo-e001,Taller de aprendizaje EST,Estadística,Universidad de Demostración,abierto,Híbrida,Lunes 08:00-10:00,8,Reforzar contenidos de Estadística,2026-11-18T12:00:00+00:00,1
+demo-g19,demo-e006,Resolución de casos EST,Estadística,Universidad de Demostración,abierto,Virtual,Lunes 08:00-10:00,9,Reforzar contenidos de Estadística,2026-11-19T12:00:00+00:00,1
+demo-g20,demo-e011,Práctica final EST,Estadística,Universidad de Demostración,abierto,Presencial,Lunes 08:00-10:00,9,Reforzar contenidos de Estadística,2026-11-20T12:00:00+00:00,1
